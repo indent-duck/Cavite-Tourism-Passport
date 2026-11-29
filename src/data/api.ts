@@ -757,7 +757,7 @@ export async function getStamps(): Promise<Stamp[]> {
 // What the collect_stamp database function returns
 interface CollectStampRow {
   success: boolean;
-  reason?: "invalid" | "alreadyScanned" | "locationFailed" | "noActivePeriod" | "eventNotActive";
+  reason?: "invalid" | "expired" | "alreadyScanned" | "locationFailed" | "noActivePeriod" | "eventNotActive";
   stamp?: StampRow;
   target?: StampTarget | null;
   starts_on?: string;
@@ -769,8 +769,9 @@ interface CollectStampRow {
  *
  * The database checks everything: the code, the promo period, the festival's
  * dates, one stamp per site per period, and the GPS distance.
- * @param payload - QR code payload: "cvt:site:<code>", where <code> is the
- *   random code in qr_codes (not the site ID)
+ * @param payload - QR code payload: "cvt:site:<code>". A site's <code> comes
+ *   from its station screen and changes every 2 minutes ("expired" once it's
+ *   older than that); a festival's is the random code printed in its QR
  * @param coords - User's current location, or null if unavailable
  */
 export async function collectStamp(
@@ -799,6 +800,8 @@ export async function collectStamp(
     return { success: true, stamp: toStamp(row.stamp, userId) };
   }
   switch (row.reason) {
+    case "expired":
+      return { success: false, reason: "expired", target: row.target ?? undefined };
     case "alreadyScanned":
       return row.stamp
         ? { success: false, reason: "alreadyScanned", existingStamp: toStamp(row.stamp, userId) }

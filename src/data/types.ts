@@ -292,6 +292,8 @@ export interface StampTarget {
 export type CollectStampResult =
   | { success: true; stamp: Stamp }
   | { success: false; reason: "invalid" }
+  // A site's station screen code from an earlier 2-minute window (e.g. a photo of the screen)
+  | { success: false; reason: "expired"; target?: StampTarget }
   | { success: false; reason: "alreadyScanned"; existingStamp: Stamp }
   | { success: false; reason: "locationFailed"; target?: StampTarget }
   // No promo period is running, so no stamps can be collected

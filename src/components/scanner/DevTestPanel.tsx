@@ -20,6 +20,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface DevTestPanelProps {
   onPreviewInvalid: () => void;
+  onPreviewCodeChanged: () => void;
   onPreviewLocationFailed: () => void;
   onPreviewNoActivePeriod: () => void;
   onPreviewEventNotActive: () => void;
@@ -28,6 +29,7 @@ interface DevTestPanelProps {
 
 export function DevTestPanel({
   onPreviewInvalid,
+  onPreviewCodeChanged,
   onPreviewLocationFailed,
   onPreviewNoActivePeriod,
   onPreviewEventNotActive,
@@ -42,6 +44,7 @@ export function DevTestPanel({
 
   const previews = [
     { label: '✗ Invalid QR', onPress: onPreviewInvalid },
+    { label: '↻ Code Changed', onPress: onPreviewCodeChanged },
     { label: '⚠ Location Failed', onPress: onPreviewLocationFailed },
     { label: '◷ No Active Season', onPress: onPreviewNoActivePeriod },
     { label: '◷ Festival Not Open', onPress: onPreviewEventNotActive },

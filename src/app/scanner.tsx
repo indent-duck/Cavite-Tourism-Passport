@@ -1,4 +1,5 @@
 import { AlreadyScannedSheet } from '@/components/scanner/AlreadyScannedSheet';
+import { CodeChangedSheet } from '@/components/scanner/CodeChangedSheet';
 import { DevTestPanel } from '@/components/scanner/DevTestPanel';
 import { InvalidQrSheet } from '@/components/scanner/InvalidQrSheet';
 import { LocationFailedSheet } from '@/components/scanner/LocationFailedSheet';
@@ -56,6 +57,7 @@ type ScannerStage =
 type ScanResult =
   | { kind: 'success'; stamp: Stamp }
   | { kind: 'invalid' }
+  | { kind: 'expired'; target?: StampTarget }
   | { kind: 'alreadyScanned'; stamp: Stamp }
   // `payload` is missing only for the dev panel's previews
   | { kind: 'locationFailed'; payload?: string; target?: StampTarget }
@@ -70,6 +72,8 @@ function toScanResult(outcome: CollectStampResult, payload: string): ScanResult 
   switch (outcome.reason) {
     case 'invalid':
       return { kind: 'invalid' };
+    case 'expired':
+      return { kind: 'expired', target: outcome.target };
     case 'alreadyScanned':
       return { kind: 'alreadyScanned', stamp: outcome.existingStamp };
     case 'locationFailed':
@@ -369,6 +373,9 @@ export default function ScannerScreen() {
         {/* Dev Test Panel (only visible in __DEV__) */}
         <DevTestPanel
           onPreviewInvalid={() => showResult({ kind: 'invalid' })}
+          onPreviewCodeChanged={() =>
+            showResult({ kind: 'expired', target: { name: 'Aguinaldo Shrine', municipality: 'Kawit' } })
+          }
           onPreviewLocationFailed={previewLocationFailed}
           onPreviewNoActivePeriod={() => showResult({ kind: 'noActivePeriod' })}
           onPreviewEventNotActive={previewEventNotActive}
@@ -402,6 +409,16 @@ export default function ScannerScreen() {
             visible={isResultOpen}
             onDismiss={resumeScanning}
             onTryAgain={resumeScanning}
+            onClose={closeScanner}
+          />
+        )}
+
+        {result?.kind === 'expired' && (
+          <CodeChangedSheet
+            visible={isResultOpen}
+            onDismiss={resumeScanning}
+            target={result.target}
+            onScanAgain={resumeScanning}
             onClose={closeScanner}
           />
         )}
