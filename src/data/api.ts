@@ -17,6 +17,7 @@ import {
     ClaimDenial,
     DeleteAccountConfirmation,
     Category,
+    CategoryPoints,
     CollectStampResult,
     Event,
     Expressway,
@@ -25,7 +26,6 @@ import {
     Itinerary,
     LivePass,
     PasswordChangeProof,
-    POINTS_PER_CATEGORY,
     ProfileUpdate,
     PromoPeriod,
     Reward,
@@ -562,12 +562,43 @@ async function deleteAccountError(error: Error): Promise<Error> {
 }
 
 // ============================================================================
+// Categories
+// ============================================================================
+
+/**
+ * Points a stamp in each category is worth (categories.points). The
+ * database awards these, and admins can change them in the admin panel.
+ */
+export async function getCategoryPoints(): Promise<CategoryPoints> {
+  const rows = unwrap(
+    await supabase
+      .from("categories")
+      .select("code, points")
+      .overrideTypes<{ code: string; points: number }[], { merge: false }>(),
+  );
+
+  const points: Partial<CategoryPoints> = {};
+  for (const row of rows) {
+    const category = CATEGORY_BY_CODE[row.code];
+    if (category) points[category] = row.points;
+  }
+
+  const missing = Object.values(CATEGORY_BY_CODE).filter((category) => points[category] === undefined);
+  if (missing.length > 0) {
+    throw new Error(`No points found for ${missing.join(", ")}`);
+  }
+  return points as CategoryPoints;
+}
+
+// ============================================================================
 // Sites
 // ============================================================================
 
+// categories(points): what the site's stamp is worth, read with the site so
+// lists and sums never wait on a second request
 const SITE_COLUMNS =
   "id, name, category, address, description, latitude, longitude, operating_hours, " +
-  "municipalities(name), site_images(storage_path, sort_order)";
+  "categories(points), municipalities(name), site_images(storage_path, sort_order)";
 
 interface SiteRow {
   id: number;
@@ -578,6 +609,7 @@ interface SiteRow {
   latitude: number;
   longitude: number;
   operating_hours: string | null;
+  categories: { points: number }; // sites.category is a required foreign key
   municipalities: { name: string } | null;
   site_images: ImageRow[] | null;
 }
@@ -587,6 +619,7 @@ function toSite(row: SiteRow): Site {
     id: String(row.id),
     name: row.name,
     category: CATEGORY_BY_CODE[row.category],
+    points: row.categories.points,
     municipality: row.municipalities?.name ?? "",
     address: row.address,
     description: row.description ?? "",
@@ -1034,7 +1067,8 @@ interface EventRow {
   event_images: ImageRow[] | null;
 }
 
-function toEvent(row: EventRow): Event {
+/** festivalPoints: what a festival stamp is worth (the Festival category's points) */
+function toEvent(row: EventRow, festivalPoints: number): Event {
   return {
     id: String(row.id),
     title: row.title,
@@ -1052,7 +1086,7 @@ function toEvent(row: EventRow): Event {
     category: row.category === "festival" ? "Festival" : "Cultural",
     imageUrl: coverImageUrl(row.event_images),
     festivalStamp: row.offers_stamp
-      ? { pointsBonus: POINTS_PER_CATEGORY.Festival, available: true }
+      ? { pointsBonus: festivalPoints, available: true }
       : undefined,
   };
 }
@@ -1061,15 +1095,16 @@ function toEvent(row: EventRow): Event {
  * Get all visible events, earliest first
  */
 export async function getEvents(): Promise<Event[]> {
-  const rows = unwrap(
-    await supabase
+  const [result, categoryPoints] = await Promise.all([
+    supabase
       .from("events")
       .select(EVENT_COLUMNS)
       .eq("is_visible", true)
       .order("starts_on")
       .overrideTypes<EventRow[], { merge: false }>(),
-  );
-  return rows.map(toEvent);
+    getCategoryPoints(),
+  ]);
+  return unwrap(result).map((row) => toEvent(row, categoryPoints.Festival));
 }
 
 /**
@@ -1077,20 +1112,24 @@ export async function getEvents(): Promise<Event[]> {
  * Throws if event is not found
  */
 export async function getEventById(id: string): Promise<Event> {
-  const row = isDbId(id)
-    ? unwrap(
-        await supabase
-          .from("events")
-          .select(EVENT_COLUMNS)
-          .eq("id", id)
-          .maybeSingle()
-          .overrideTypes<EventRow, { merge: false }>(),
-      )
-    : null;
+  if (!isDbId(id)) {
+    throw new Error(`Event not found: ${id}`);
+  }
+
+  const [result, categoryPoints] = await Promise.all([
+    supabase
+      .from("events")
+      .select(EVENT_COLUMNS)
+      .eq("id", id)
+      .maybeSingle()
+      .overrideTypes<EventRow, { merge: false }>(),
+    getCategoryPoints(),
+  ]);
+  const row = unwrap(result);
   if (!row) {
     throw new Error(`Event not found: ${id}`);
   }
-  return toEvent(row);
+  return toEvent(row, categoryPoints.Festival);
 }
 
 interface ExpresswayRow {

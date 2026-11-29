@@ -1,4 +1,5 @@
-import { Category, POINTS_PER_CATEGORY } from "@/data/types";
+import { Category } from "@/data/types";
+import { useCategoryPoints } from "@/hooks/useCategoryPoints";
 import { REQUIRED_CATEGORIES } from "@/lib/rewards";
 import { colors, radii, shadows, spacing, typography } from "@/theme";
 import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/theme/categories";
@@ -43,6 +44,8 @@ export function PointsSummaryCard({
   goal,
   testID,
 }: PointsSummaryCardProps) {
+  // Undefined until loaded the first time; collected slots say "Collected" until then
+  const { data: categoryPoints } = useCategoryPoints();
   const collectedCount = REQUIRED_CATEGORIES.filter((cat) =>
     stampCategories.includes(cat),
   ).length;
@@ -134,7 +137,11 @@ export function PointsSummaryCard({
                 {category}
               </Text>
               <Text style={styles.stampMeta} numberOfLines={1}>
-                {isCollected ? `+${POINTS_PER_CATEGORY[category]}` : "Needed"}
+                {!isCollected
+                  ? "Needed"
+                  : categoryPoints
+                    ? `+${categoryPoints[category]}`
+                    : "Collected"}
               </Text>
             </View>
           );

@@ -2,8 +2,8 @@ import { AccordionRow } from '@/components/ui/AccordionRow';
 import { Button } from '@/components/ui/Button';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { StatusPill } from '@/components/ui/StatusPill';
-import { mockFaqs } from '@/data/mock-data';
-import { useCurrentUser, useOnAppFocus, useSettings } from '@/hooks';
+import { getFaqs } from '@/data/mock-data';
+import { useCategoryPoints, useCurrentUser, useOnAppFocus, useSettings } from '@/hooks';
 import { getAddressPlace } from '@/lib/address';
 import { APP_VERSION, HELPDESK_EMAIL, SOCIAL_LINKS, type SocialPlatform } from '@/lib/constants';
 import { getFullName } from '@/lib/names';
@@ -112,7 +112,10 @@ const SOCIAL_PLATFORMS: { id: SocialPlatform; label: string; icon: IconName; col
 export default function SettingsScreen() {
   const { settings, updateSetting } = useSettings();
   const { data: user } = useCurrentUser();
+  const { data: categoryPoints } = useCategoryPoints();
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>(null);
+
+  const faqs = getFaqs(categoryPoints);
 
   const municipality = user ? getAddressPlace(user.address) : null;
 
@@ -199,7 +202,7 @@ export default function SettingsScreen() {
         {/* FAQs */}
         <Section title="Help & FAQs">
           <View style={styles.card}>
-            {mockFaqs.map((faq, index) => (
+            {faqs.map((faq, index) => (
               <Fragment key={faq.id}>
                 {index > 0 && <View style={styles.rowDivider} />}
                 <AccordionRow

@@ -4,7 +4,7 @@ import { CaviteMap, type MapPin, type MapRoute } from '@/components/map/CaviteMa
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
-import { POINTS_PER_CATEGORY, type Site } from '@/data/types';
+import type { Site } from '@/data/types';
 import { useItineraryById } from '@/hooks/useItineraryById';
 import { useSites } from '@/hooks/useSites';
 import { useStamps } from '@/hooks/useStamps';
@@ -128,12 +128,12 @@ export default function ItineraryDetailScreen() {
   const stampedCount = stampedSites.length;
 
   const pointsAvailable = stopSites.reduce(
-    (sum, site) => sum + POINTS_PER_CATEGORY[site.category],
+    (sum, site) => sum + site.points,
     0
   );
 
   const pointsCollected = stampedSites.reduce(
-    (sum, site) => sum + POINTS_PER_CATEGORY[site.category],
+    (sum, site) => sum + site.points,
     0
   );
 

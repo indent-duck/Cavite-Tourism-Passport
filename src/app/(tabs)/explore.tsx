@@ -13,7 +13,6 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { StateView } from "@/components/ui/StateView";
 import { SCAN_OVERHANG } from "@/components/ui/TabBar";
 import type { Category, Itinerary, Site } from "@/data/types";
-import { POINTS_PER_CATEGORY } from "@/data/types";
 import { useItineraries } from "@/hooks/useItineraries";
 import { useSites } from "@/hooks/useSites";
 import { useStamps } from "@/hooks/useStamps";
@@ -257,9 +256,9 @@ export default function ExploreScreen() {
         totalStops: stops.length,
         stampedCount: stops.filter((site) => visitedSiteIds.has(site.id))
           .length,
-        // Sum of points per category for all stops
+        // Sum of what every stop's stamp is worth
         pointsAvailable: stops.reduce(
-          (sum, site) => sum + POINTS_PER_CATEGORY[site.category],
+          (sum, site) => sum + site.points,
           0,
         ),
         stopCategories: [...new Set(stops.map((site) => site.category))],

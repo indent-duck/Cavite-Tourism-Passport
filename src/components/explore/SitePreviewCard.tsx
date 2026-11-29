@@ -1,4 +1,4 @@
-import { POINTS_PER_CATEGORY, type Site } from "@/data/types";
+import type { Site } from "@/data/types";
 import { formatDistance } from "@/lib/geo";
 import { Card } from "@/components/ui/Card";
 import { colors, radii, spacing, typography } from "@/theme";
@@ -37,7 +37,7 @@ export function SitePreviewCard({
   style,
 }: SitePreviewCardProps) {
   const color = CATEGORY_COLORS[site.category];
-  const points = POINTS_PER_CATEGORY[site.category];
+  const points = site.points;
 
   return (
     <Card

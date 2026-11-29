@@ -1,4 +1,5 @@
-import { Category, POINTS_PER_CATEGORY, RewardEligibility } from '@/data/types';
+import { Category, RewardEligibility } from '@/data/types';
+import { useCategoryPoints } from '@/hooks/useCategoryPoints';
 import { REQUIRED_CATEGORIES } from '@/lib/rewards';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
 import { CATEGORY_COLORS, CATEGORY_ICONS } from '@/theme/categories';
@@ -33,6 +34,8 @@ export function RewardRequirements({
 }: RewardRequirementsProps) {
   const { currentPoints, pointsNeeded, hasEnoughPoints, hasAllCategories, missingCategories } =
     eligibility;
+  // Undefined until loaded the first time; collected rows leave out the points until then
+  const { data: categoryPoints } = useCategoryPoints();
 
   // pointsNeeded can include a program-wide minimum above the reward's cost
   const target = hasEnoughPoints ? pointsCost : currentPoints + pointsNeeded;
@@ -118,9 +121,11 @@ export function RewardRequirements({
                 <View style={styles.categoryInfo}>
                   <Text style={styles.categoryName}>{category}</Text>
                   <Text style={styles.categoryStatus}>
-                    {collected
-                      ? `Collected · +${POINTS_PER_CATEGORY[category]} pts`
-                      : 'Not collected yet'}
+                    {!collected
+                      ? 'Not collected yet'
+                      : categoryPoints
+                        ? `Collected · +${categoryPoints[category]} pts`
+                        : 'Collected'}
                   </Text>
                 </View>
 

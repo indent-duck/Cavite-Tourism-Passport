@@ -67,20 +67,17 @@ export type Category =
   | "Heritage"
   | "Festival";
 
-// Points per category (for reference in UI)
-export const POINTS_PER_CATEGORY: Record<Category, number> = {
-  Dining: 150,
-  Staycation: 200,
-  Adventure: 100,
-  Heritage: 50,
-  Festival: 50,
-};
+// Points a stamp in each category is worth. They come from the database
+// (categories.points), which awards them and where the Tourism Office can
+// change them in the admin panel, so the app has no built-in copy.
+export type CategoryPoints = Record<Category, number>;
 
 // Site/destination
 export interface Site {
   id: string;
   name: string;
   category: Category;
+  points: number; // What its stamp is worth: its category's points
   municipality: string;
   address: string;
   description: string;

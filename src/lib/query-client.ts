@@ -87,8 +87,8 @@ const asyncStoragePersister = createAsyncStoragePersister({
 // v5: stamp requests from Supabase, v6: claim passes from Supabase,
 // v7: the user has hasPassword / hasGoogleSignIn, v8: expressways have a route,
 // v9: the user has name/address change locks, v10: claim codes replace
-// claim QRs)
-const CACHE_VERSION = '10';
+// claim QRs, v11: sites carry their category's points from the database)
+const CACHE_VERSION = '11';
 
 // Configure persistence
 persistQueryClient({

@@ -1,5 +1,6 @@
 import {
     AboutCaviteContent,
+    CategoryPoints,
     Event,
     Expressway,
     FAQ,
@@ -12,6 +13,7 @@ import {
     User
 } from "./types";
 import { CLAIM_CODE_EXPIRY_MINUTES, REDEMPTION_LOCATION } from "@/lib/constants";
+import { REQUIRED_CATEGORIES } from "@/lib/rewards";
 
 // ============================================================================
 // Mock User Configuration
@@ -127,6 +129,7 @@ export const mockSites: Site[] = [
     id: "site-dining-001",
     name: "Café Amadeo",
     category: "Dining",
+    points: 150,
     municipality: "Amadeo",
     address: "Brgy. Dagatan, Amadeo, Cavite",
     description: "Placeholder: awaiting Tourism Office content",
@@ -138,6 +141,7 @@ export const mockSites: Site[] = [
     id: "site-dining-002",
     name: "Josephine Restaurant",
     category: "Dining",
+    points: 150,
     municipality: "Tagaytay",
     address: "Tagaytay-Nasugbu Highway, Tagaytay City",
     description: "Placeholder: awaiting Tourism Office content",
@@ -149,6 +153,7 @@ export const mockSites: Site[] = [
     id: "site-dining-003",
     name: "Balay Dako",
     category: "Dining",
+    points: 150,
     municipality: "Tagaytay",
     address: "Tagaytay-Calamba Road, Tagaytay City",
     description: "Placeholder: awaiting Tourism Office content",
@@ -162,6 +167,7 @@ export const mockSites: Site[] = [
     id: "site-staycation-001",
     name: "Tagaytay Highlands Resort",
     category: "Staycation",
+    points: 200,
     municipality: "Tagaytay",
     address: "Tagaytay Highlands, Tagaytay City",
     description: "Placeholder: awaiting Tourism Office content",
@@ -173,6 +179,7 @@ export const mockSites: Site[] = [
     id: "site-staycation-002",
     name: "Canyon Cove Resort",
     category: "Staycation",
+    points: 200,
     municipality: "Nasugbu",
     address: "Piloto Wawa, Nasugbu, Batangas (Cavite border)",
     description: "Placeholder: awaiting Tourism Office content",
@@ -184,6 +191,7 @@ export const mockSites: Site[] = [
     id: "site-staycation-003",
     name: "Taal Vista Hotel",
     category: "Staycation",
+    points: 200,
     municipality: "Tagaytay",
     address: "Km. 60 Aguinaldo Highway, Tagaytay City",
     description: "Placeholder: awaiting Tourism Office content",
@@ -197,6 +205,7 @@ export const mockSites: Site[] = [
     id: "site-adventure-001",
     name: "Mount Palay-Palay National Park",
     category: "Adventure",
+    points: 100,
     municipality: "Maragondon",
     address: "Maragondon, Cavite",
     description: "Placeholder: awaiting Tourism Office content",
@@ -208,6 +217,7 @@ export const mockSites: Site[] = [
     id: "site-adventure-002",
     name: "Corregidor Island",
     category: "Adventure",
+    points: 100,
     municipality: "Cavite City",
     address: "Corregidor Island, Manila Bay",
     description: "Placeholder: awaiting Tourism Office content",
@@ -219,6 +229,7 @@ export const mockSites: Site[] = [
     id: "site-adventure-003",
     name: "Pico de Loro",
     category: "Adventure",
+    points: 100,
     municipality: "Maragondon",
     address: "Mt. Palay-Palay, Maragondon, Cavite",
     description: "Placeholder: awaiting Tourism Office content",
@@ -232,6 +243,7 @@ export const mockSites: Site[] = [
     id: "site-heritage-001",
     name: "Aguinaldo Shrine",
     category: "Heritage",
+    points: 50,
     municipality: "Kawit",
     address: "Emilio Aguinaldo Highway, Kawit, Cavite",
     description: "Placeholder: awaiting Tourism Office content",
@@ -243,6 +255,7 @@ export const mockSites: Site[] = [
     id: "site-heritage-002",
     name: "Fort San Felipe",
     category: "Heritage",
+    points: 50,
     municipality: "Cavite City",
     address: "Cavite City, Cavite",
     description: "Placeholder: awaiting Tourism Office content",
@@ -254,6 +267,7 @@ export const mockSites: Site[] = [
     id: "site-heritage-003",
     name: "Battle of Binakayan-Dalahican Monument",
     category: "Heritage",
+    points: 50,
     municipality: "Kawit",
     address: "Dalahican, Kawit, Cavite",
     description: "Placeholder: awaiting Tourism Office content",
@@ -265,6 +279,7 @@ export const mockSites: Site[] = [
     id: "site-heritage-004",
     name: "Museo de La Salle",
     category: "Heritage",
+    points: 50,
     municipality: "Dasmariñas",
     address: "De La Salle University, Dasmariñas, Cavite",
     description: "Placeholder: awaiting Tourism Office content",
@@ -595,7 +610,19 @@ export function updateMockSettings(settings: Partial<Settings>): Settings {
 // FAQs (Frequently Asked Questions)
 // ============================================================================
 
-export const mockFaqs: FAQ[] = [
+/** The rewards answer's first sentence, with the database's points once they've loaded */
+function stampPointsSentence(categoryPoints?: CategoryPoints): string {
+  if (!categoryPoints) {
+    return "Each stamp earns points by category, and Festival stamps are a bonus (not required).";
+  }
+  const required = REQUIRED_CATEGORIES.map(
+    (category) => `${category} ${categoryPoints[category]}`,
+  ).join(", ");
+  return `Each stamp earns points by category: ${required}, and Festival ${categoryPoints.Festival} (bonus, not required).`;
+}
+
+/** The Help & FAQs list; categoryPoints is undefined until it has loaded */
+export const getFaqs = (categoryPoints?: CategoryPoints): FAQ[] => [
   {
     id: "faq-1",
     question: "How do I collect stamps with the QR scanner?",
@@ -607,7 +634,7 @@ export const mockFaqs: FAQ[] = [
     id: "faq-2",
     question: "How do points and rewards redemption work?",
     answer:
-      `Each stamp earns points by category: Dining 150, Staycation 200, Adventure 100, Heritage 50, and Festival 50 (bonus, not required). To claim a reward you need at least 700 points, or the reward's cost if it's higher, plus at least one stamp each from Dining, Staycation, Adventure and Heritage. At the ${REDEMPTION_LOCATION}, get the reward's claim code and tell it to the staff within ${CLAIM_CODE_EXPIRY_MINUTES} minutes. Points are deducted only when they approve it. You can claim one reward per promo period.`,
+      `${stampPointsSentence(categoryPoints)} To claim a reward you need at least 700 points, or the reward's cost if it's higher, plus at least one stamp each from Dining, Staycation, Adventure and Heritage. At the ${REDEMPTION_LOCATION}, get the reward's claim code and tell it to the staff within ${CLAIM_CODE_EXPIRY_MINUTES} minutes. Points are deducted only when they approve it. You can claim one reward per promo period.`,
     icon: "gift-outline",
   },
   {

@@ -4,6 +4,7 @@ import { PointsSummaryCard, type PointsSummaryCardProps } from '@/components/rew
 import { RewardCard } from '@/components/rewards/RewardCard';
 import { StateView } from '@/components/ui/StateView';
 import type { Category, User } from '@/data/types';
+import { useCategoryPoints } from '@/hooks/useCategoryPoints';
 import { useClaimDenial } from '@/hooks/useClaimDenial';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useLivePass } from '@/hooks/useLivePass';
@@ -69,6 +70,8 @@ export default function RewardsScreen() {
   const denialQuery = useClaimDenial();
   const { seenClaimId, markSeen } = useSeenClaimDenial();
   const { data: promoPeriod } = usePromoPeriod();
+  // The stamp slots' points; read here only so pull to refresh updates them
+  const categoryPointsQuery = useCategoryPoints();
 
   const user = userQuery.data;
   const livePass = livePassQuery.data ?? null;
@@ -118,8 +121,9 @@ export default function RewardsScreen() {
   };
 
   // Pull to refresh: points, claims and stock change on the server (an
-  // admin granting a claim, a stamp request approved). The rewards fetch also
-  // updates each reward screen's cache (see useRewardsWithEligibility).
+  // admin granting a claim, a stamp request approved, a category's points
+  // changed). The rewards fetch also updates each reward screen's cache (see
+  // useRewardsWithEligibility).
   const [refreshing, setRefreshing] = React.useState(false);
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -130,6 +134,7 @@ export default function RewardsScreen() {
         rewardsQuery.refetch(),
         livePassQuery.refetch(),
         denialQuery.refetch(),
+        categoryPointsQuery.refetch(),
       ]);
     } finally {
       setRefreshing(false);

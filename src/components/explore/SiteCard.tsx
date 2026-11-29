@@ -1,4 +1,4 @@
-import { POINTS_PER_CATEGORY, type Site } from "@/data/types";
+import type { Site } from "@/data/types";
 import { formatDistance } from "@/lib/geo";
 import { Card } from "@/components/ui/Card";
 import { colors, radii, spacing, typography } from "@/theme";
@@ -54,7 +54,7 @@ export function SiteCard({
   onPress,
   testID,
 }: SiteCardProps) {
-  const points = POINTS_PER_CATEGORY[site.category];
+  const points = site.points;
   const distance =
     distanceMeters !== undefined ? formatDistance(distanceMeters) : undefined;
 

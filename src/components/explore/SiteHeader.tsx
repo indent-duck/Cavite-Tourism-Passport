@@ -1,6 +1,6 @@
 import { colors, radii, spacing, typography } from '@/theme';
 import { CATEGORY_COLORS } from '@/theme/categories';
-import { POINTS_PER_CATEGORY, type Site } from '@/data/types';
+import type { Site } from '@/data/types';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -32,7 +32,7 @@ export interface SiteHeaderProps {
 }
 
 export function SiteHeader({ site, isVisited, testID }: SiteHeaderProps) {
-  const points = POINTS_PER_CATEGORY[site.category];
+  const points = site.points;
   const categoryColor = CATEGORY_COLORS[site.category];
 
   return (

@@ -1,4 +1,4 @@
-import { POINTS_PER_CATEGORY, type Site } from '@/data/types';
+import type { Site } from '@/data/types';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -56,7 +56,7 @@ export function TimelineStopCard({
   onPress,
   testID,
 }: TimelineStopCardProps) {
-  const points = POINTS_PER_CATEGORY[stop.category];
+  const points = stop.points;
   const statusLabel = isStamped
     ? `Stamped • +${points} pts`
     : `Not stamped • +${points} pts`;
