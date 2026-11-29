@@ -1,4 +1,5 @@
-import { parseSiteQr } from "@/lib/constants";
+import { parseAppSettings } from "@/lib/app-settings";
+import { DEFAULT_APP_SETTINGS, parseSiteQr } from "@/lib/constants";
 import { FieldError, NETWORK_ERROR_MESSAGE } from "@/lib/errors";
 import { rememberPushToken, takeSavedPushToken } from "@/lib/push-notifications";
 import { fromDateKey, toDateKey } from "@/lib/stamp-requests";
@@ -14,6 +15,7 @@ import {
     AboutCaviteContent,
     AccountDeletionSummary,
     ActiveClaim,
+    AppSettings,
     ClaimDenial,
     DeleteAccountConfirmation,
     Category,
@@ -588,6 +590,34 @@ export async function getCategoryPoints(): Promise<CategoryPoints> {
     throw new Error(`No points found for ${missing.join(", ")}`);
   }
   return points as CategoryPoints;
+}
+
+// ============================================================================
+// App settings
+// ============================================================================
+
+/**
+ * The settings the Tourism Office changes in the admin panel (app_settings,
+ * readable by everyone), each one falling back to its built-in copy
+ * (parseAppSettings).
+ */
+export async function getAppSettings(): Promise<AppSettings> {
+  const rows = unwrap(
+    await supabase
+      .from("app_settings")
+      .select("key, value")
+      .overrideTypes<{ key: string; value: unknown }[], { merge: false }>(),
+  );
+  return parseAppSettings(rows);
+}
+
+/** The settings, or their built-in copies if they can't be read right now */
+async function getAppSettingsOrDefaults(): Promise<AppSettings> {
+  try {
+    return await getAppSettings();
+  } catch {
+    return DEFAULT_APP_SETTINGS;
+  }
 }
 
 // ============================================================================
@@ -1234,22 +1264,24 @@ export async function getRewardById(id: string): Promise<Reward | null> {
   return row ? toReward(row) : null;
 }
 
-// Minimum balance before any reward (app_settings.reward_min_points). The
-// database checks it again when a claim code is generated or granted.
-const MIN_REWARD_POINTS = 700;
-
 /**
  * Whether a user can claim a reward. Requires ALL of:
- * 1. At least 700 points
+ * 1. At least minPoints (app_settings.reward_min_points; the database checks
+ *    it again when a claim code is generated or granted)
  * 2. At least the reward's point cost
  * 3. At least one stamp from each of: Dining, Staycation, Adventure, Heritage
  * 4. User has not claimed a reward this promo period (hasClaimedThisPeriod)
  * 5. Reward is available (not sold out)
  * Note: Festival stamps are bonus only and not required
  */
-function getEligibility(reward: Reward, user: User, stamps: Stamp[]): RewardEligibility {
-  // Condition 1 & 2: Check points (at least 700 AND at least reward cost)
-  const hasEnoughPoints = user.points >= MIN_REWARD_POINTS && user.points >= reward.pointsCost;
+function getEligibility(
+  reward: Reward,
+  user: User,
+  stamps: Stamp[],
+  minPoints: number,
+): RewardEligibility {
+  // Condition 1 & 2: Check points (at least the minimum AND at least the reward's cost)
+  const hasEnoughPoints = user.points >= minPoints && user.points >= reward.pointsCost;
 
   // Condition 3: Check if user has stamps from all 4 main categories
   const stampCategories = new Set(
@@ -1282,7 +1314,7 @@ function getEligibility(reward: Reward, user: User, stamps: Stamp[]): RewardElig
     eligible: eligible,
     hasEnoughPoints,
     currentPoints: user.points,
-    pointsNeeded: Math.max(0, Math.max(MIN_REWARD_POINTS, reward.pointsCost) - user.points),
+    pointsNeeded: Math.max(0, Math.max(minPoints, reward.pointsCost) - user.points),
     hasAllCategories,
     missingCategories,
   };
@@ -1294,15 +1326,16 @@ function getEligibility(reward: Reward, user: User, stamps: Stamp[]): RewardElig
 export async function checkRewardEligibility(
   rewardId: string,
 ): Promise<RewardEligibility> {
-  const [reward, user, stamps] = await Promise.all([
+  const [reward, user, stamps, settings] = await Promise.all([
     getRewardById(rewardId),
     getCurrentUser(),
     getStamps(),
+    getAppSettingsOrDefaults(),
   ]);
   if (!reward) {
     throw new Error("Reward not found");
   }
-  return getEligibility(reward, user, stamps);
+  return getEligibility(reward, user, stamps, settings.minRewardPoints);
 }
 
 /**
@@ -1312,8 +1345,16 @@ export async function checkRewardEligibility(
 export async function getRewardsWithEligibility(): Promise<
   { reward: Reward; eligibility: RewardEligibility }[]
 > {
-  const [rewards, user, stamps] = await Promise.all([getRewards(), getCurrentUser(), getStamps()]);
-  return rewards.map((reward) => ({ reward, eligibility: getEligibility(reward, user, stamps) }));
+  const [rewards, user, stamps, settings] = await Promise.all([
+    getRewards(),
+    getCurrentUser(),
+    getStamps(),
+    getAppSettingsOrDefaults(),
+  ]);
+  return rewards.map((reward) => ({
+    reward,
+    eligibility: getEligibility(reward, user, stamps, settings.minRewardPoints),
+  }));
 }
 
 // ============================================================================

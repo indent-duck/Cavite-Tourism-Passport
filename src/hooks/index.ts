@@ -1,5 +1,6 @@
 export { useAboutCavite } from './useAboutCavite';
 export { useActiveClaim } from './useActiveClaim';
+export { useAppSettings } from './useAppSettings';
 export { useAuth } from './useAuth';
 export { useCategoryPoints } from './useCategoryPoints';
 export { useChangePassword } from './useChangePassword';

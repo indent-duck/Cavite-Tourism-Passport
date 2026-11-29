@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/Button';
 import type { Reward } from '@/data/types';
-import { CLAIM_CODE_EXPIRY_MINUTES } from '@/lib/constants';
+import { useAppSettings } from '@/hooks/useAppSettings';
 import { colors, radii, spacing, typography } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
@@ -35,6 +35,7 @@ export function ClaimConfirmModal({
   onConfirm,
   onCancel,
 }: ClaimConfirmModalProps) {
+  const { claimCodeExpiryMinutes } = useAppSettings();
   const points = reward.pointsCost.toLocaleString('en-US');
 
   return (
@@ -75,7 +76,7 @@ export function ClaimConfirmModal({
               period. The others stay locked until {periodEnd ?? 'the period ends'}.
             </Fact>
             <Fact icon="keypad">
-              Your code is valid for {CLAIM_CODE_EXPIRY_MINUTES} minutes. Get it when
+              Your code is valid for {claimCodeExpiryMinutes} minutes. Get it when
               you are at the tourism desk.
             </Fact>
             <Fact icon="star">

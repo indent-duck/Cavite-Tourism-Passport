@@ -122,8 +122,10 @@ export default function ItineraryDetailScreen() {
 
   const stampedSites = stopSites.filter(site => visitedSiteIds.has(site.id));
 
-  // Calculate progress values
-  const totalStops = itinerary.siteIds.length;
+  // Calculate progress values. Only the stops the app can show: a stop on a
+  // hidden site isn't in `sites`, so counting it would leave the tour one
+  // short of complete forever (and disagree with the Explore card's count)
+  const totalStops = stopSites.length;
 
   const stampedCount = stampedSites.length;
 

@@ -15,7 +15,8 @@ import {
   type RewardWithEligibility,
 } from '@/hooks/useRewardsWithEligibility';
 import { useStamps } from '@/hooks/useStamps';
-import { REDEMPTION_LOCATION } from '@/lib/constants';
+import { useAppSettings } from '@/hooks/useAppSettings';
+import { useQueryClient } from '@tanstack/react-query';
 import { getErrorMessage } from '@/lib/errors';
 import {
   compareRewards,
@@ -72,6 +73,8 @@ export default function RewardsScreen() {
   const { data: promoPeriod } = usePromoPeriod();
   // The stamp slots' points; read here only so pull to refresh updates them
   const categoryPointsQuery = useCategoryPoints();
+  const queryClient = useQueryClient();
+  const { redemptionLocation } = useAppSettings();
 
   const user = userQuery.data;
   const livePass = livePassQuery.data ?? null;
@@ -135,6 +138,8 @@ export default function RewardsScreen() {
         livePassQuery.refetch(),
         denialQuery.refetch(),
         categoryPointsQuery.refetch(),
+        // Redemption location, claim code minutes and minimum points, changed in the admin panel
+        queryClient.invalidateQueries({ queryKey: ['appSettings'] }),
       ]);
     } finally {
       setRefreshing(false);
@@ -219,7 +224,7 @@ export default function RewardsScreen() {
                   Souvenirs & Perks
                 </Text>
                 <Text style={styles.sectionSubtitle}>
-                  Redeem in person at the {REDEMPTION_LOCATION}
+                  Redeem in person at the {redemptionLocation}
                 </Text>
               </View>
               <Text style={styles.countBadge}>

@@ -1,16 +1,25 @@
-// Open decisions - values TBD by Tourism Office
-// (The scan distance lives in Supabase: app_settings.geofence_radius_m, or a
-// site's verify_radius_m. The database checks it.)
+import type { AppSettings } from '@/data/types';
 
-// How long a reward claim code stays valid. The database sets each code's
-// expiry from app_settings.claim_code_expiry_minutes: change both together
+// Built-in copies of the settings in Supabase's app_settings, which the
+// Tourism Office changes in the admin panel. The app reads app_settings
+// (getAppSettings, useAppSettings) and uses these only for a setting that's
+// missing or was never set, e.g. offline on first launch. The database
+// applies its own values (claim code expiry, minimum points, scan distance).
+
+// How long a reward claim code stays valid (claim_code_expiry_minutes)
 export const CLAIM_CODE_EXPIRY_MINUTES = 30;
 
-export const SITE_QR_FORMAT = 'cvt:site:<code>'; // <code> = the random code in Supabase qr_codes
-
-// Also stored in Supabase (app_settings.redemption_location) for the promo
-// reminder notifications: change both together
+// Where rewards are claimed (redemption_location)
 export const REDEMPTION_LOCATION = 'Provincial Tourism Office';
+
+// Points needed before any reward can be claimed (reward_min_points)
+export const MIN_REWARD_POINTS = 700;
+
+// The usual scan distance in meters (geofence_radius_m); a site or festival
+// may set its own (verify_radius_m). The database checks it.
+export const SCAN_DISTANCE_M = 150;
+
+export const SITE_QR_FORMAT = 'cvt:site:<code>'; // <code> = the random code in Supabase qr_codes
 
 /**
  * Parse a stamp QR code payload (sites and festivals alike)
@@ -81,7 +90,7 @@ export const CAVITE_LGUS = [
 // country) instead of picking an LGU. See src/lib/address.ts.
 export const OUTSIDE_CAVITE = 'Outside Cavite';
 
-// Social Links (TBD - pending Tourism Office URLs)
+// Social Links (app_settings.social_links; these are the built-in copy)
 export type SocialPlatform = 'facebook' | 'instagram' | 'tiktok';
 
 /**
@@ -89,10 +98,7 @@ export type SocialPlatform = 'facebook' | 'instagram' | 'tiktok';
  * "Follow us" page. Only the platforms an office has are listed; null means
  * the link hasn't been found yet (the button says "coming soon").
  */
-export const SOCIAL_LINKS: Record<
-  'BIYAHENG_SOUTH' | 'CAVITE_TOURISM' | 'DOT_4A' | 'DILG_4A',
-  Partial<Record<SocialPlatform, string | null>>
-> = {
+export const SOCIAL_LINKS: AppSettings['socialLinks'] = {
   BIYAHENG_SOUTH: {
     facebook: 'https://www.facebook.com/biyahengsouth',
     instagram: 'https://www.instagram.com/biyahengsouthph/',
@@ -112,7 +118,18 @@ export const SOCIAL_LINKS: Record<
   },
 };
 
+// The helpdesk's address (helpdesk_email; this is the built-in copy)
 export const HELPDESK_EMAIL = 'cavitetourism@gmail.com';
+
+/** Every setting's built-in copy, for one app_settings doesn't have */
+export const DEFAULT_APP_SETTINGS: AppSettings = {
+  redemptionLocation: REDEMPTION_LOCATION,
+  claimCodeExpiryMinutes: CLAIM_CODE_EXPIRY_MINUTES,
+  minRewardPoints: MIN_REWARD_POINTS,
+  scanDistanceM: SCAN_DISTANCE_M,
+  helpdeskEmail: HELPDESK_EMAIL,
+  socialLinks: SOCIAL_LINKS,
+};
 
 // Passport constants (TBD - pending Tourism Office confirmation)
 export const PASSPORT_ISSUER_LINE = 'Province of Cavite'; // TBD

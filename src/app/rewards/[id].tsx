@@ -23,7 +23,7 @@ import { usePromoPeriod } from '@/hooks/usePromoPeriod';
 import { useRewardById } from '@/hooks/useRewardById';
 import { useRewardEligibility } from '@/hooks/useRewardEligibility';
 import { useSeenClaimDenial } from '@/hooks/useSeenClaimDenial';
-import { CLAIM_CODE_EXPIRY_MINUTES, REDEMPTION_LOCATION } from '@/lib/constants';
+import { useAppSettings } from '@/hooks/useAppSettings';
 import { hapticError } from '@/lib/haptics';
 import { getFullName } from '@/lib/names';
 import {
@@ -112,6 +112,7 @@ const CLAIM_FAILURES: Record<ClaimFailure, { icon: IconName; title: string; mess
  */
 export default function RewardDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { claimCodeExpiryMinutes, redemptionLocation } = useAppSettings();
   const rewardId = Array.isArray(id) ? id[0] : id;
   const insets = useSafeAreaInsets();
 
@@ -355,7 +356,7 @@ export default function RewardDetailScreen() {
             <Text style={styles.passSubheading}>
               {state === 'code-active'
                 ? 'Read it out at the tourism desk, and keep this screen open until they approve it.'
-                : `Codes last ${CLAIM_CODE_EXPIRY_MINUTES} minutes for security. Get a new one at the desk.`}
+                : `Codes last ${claimCodeExpiryMinutes} minutes for security. Get a new one at the desk.`}
             </Text>
             <ClaimCodeView
               key={shownClaim.claimId}
@@ -416,7 +417,7 @@ export default function RewardDetailScreen() {
               </View>
               <View style={styles.locationText}>
                 <Text style={styles.locationLabel}>Redeem at</Text>
-                <Text style={styles.locationValue}>{REDEMPTION_LOCATION}</Text>
+                <Text style={styles.locationValue}>{redemptionLocation}</Text>
               </View>
             </View>
 
@@ -570,6 +571,7 @@ function StatusBanner({ state, eligibility, periodEnd, justClaimed, denial }: St
 // ---- How to claim -------------------------------------------------------------
 
 function HowToClaim({ requirementsMet }: { requirementsMet: boolean }) {
+  const { claimCodeExpiryMinutes } = useAppSettings();
   const steps = [
     {
       title: 'Meet the requirements',
@@ -578,7 +580,7 @@ function HowToClaim({ requirementsMet }: { requirementsMet: boolean }) {
     },
     {
       title: 'Get your claim code at the desk',
-      body: `It stays valid for ${CLAIM_CODE_EXPIRY_MINUTES} minutes.`,
+      body: `It stays valid for ${claimCodeExpiryMinutes} minutes.`,
       done: false,
     },
     {

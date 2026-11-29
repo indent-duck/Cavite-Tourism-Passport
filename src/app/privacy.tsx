@@ -1,5 +1,6 @@
 import { AccordionRow } from '@/components/ui/AccordionRow';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import { useAppSettings } from '@/hooks/useAppSettings';
 import { usePromoPeriod } from '@/hooks/usePromoPeriod';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
@@ -77,6 +78,7 @@ const POLICY_FAQS = [
 export default function PrivacyScreen() {
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>(null);
   const { data: promoPeriod } = usePromoPeriod();
+  const { claimCodeExpiryMinutes, redemptionLocation } = useAppSettings();
   const periodEnd = promoPeriod?.endDate.toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',
@@ -244,13 +246,21 @@ export default function PrivacyScreen() {
               a new period starts, your stamps and points reset to zero and unused
               points do not carry over. You can claim one reward per promo period.
             </RuleItem>
-            <RuleItem number={2} title="Single-use 15-minute token">
-              Reward counter claims generate a dynamic, self-invalidating 15-minute
-              verification token presented exclusively to Provincial Tourism desks.
+            {/* As generate_reward_claim and review_reward_claim work (migration 010) */}
+            <RuleItem number={2} title="Single-use claim code">
+              Claiming a reward gives you a 6-digit code, valid for {claimCodeExpiryMinutes}{' '}
+              minutes. Tell it to the staff at the {redemptionLocation}. Each code works
+              once: it&apos;s used up when the staff grant or deny it, and getting a new code
+              cancels the old one.
             </RuleItem>
-            <RuleItem number={3} title="Anti-tampering enforcement" danger>
-              Virtual machine spoofing, simulated mock GPS coordinates, and duplicate
-              credential transfers invoke permanent passport revocation.
+            {/* Only what the Tourism Office can actually do: reject a stamp request
+                (review_stamp_request) or deny a claim (review_reward_claim). There's no
+                way to revoke a passport. */}
+            <RuleItem number={3} title="Fair play" danger>
+              Collect stamps only where you really are, with your own account. Using a
+              fake-GPS app, an emulator or someone else&apos;s account breaks the program&apos;s
+              rules, and the Tourism Office may reject stamp requests and deny reward
+              claims that rely on it.
             </RuleItem>
           </View>
         </PolicySection>

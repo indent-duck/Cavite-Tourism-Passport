@@ -1,7 +1,7 @@
 import { ClaimCodeDigits } from '@/components/rewards/ClaimCodeDigits';
 import { RewardPhoto } from '@/components/rewards/RewardPhoto';
 import { ActiveClaim, Reward } from '@/data/types';
-import { REDEMPTION_LOCATION } from '@/lib/constants';
+import { useAppSettings } from '@/hooks/useAppSettings';
 import { formatCountdown, spellClaimCode } from '@/lib/rewards';
 import { colors, radii, spacing, typography } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
@@ -59,6 +59,7 @@ export function ClaimCodeView({
   isExpired = false,
   testID,
 }: ClaimCodeViewProps) {
+  const { redemptionLocation } = useAppSettings();
   const expiresAt = activeClaim.expiresAt.getTime();
   const totalMs = Math.max(1, expiresAt - activeClaim.createdAt.getTime());
 
@@ -170,7 +171,7 @@ export function ClaimCodeView({
       <View style={styles.footer}>
         <View style={styles.footerRow}>
           <Ionicons name="location" size={16} color={colors.primary} />
-          <Text style={styles.footerText}>{REDEMPTION_LOCATION}</Text>
+          <Text style={styles.footerText}>{redemptionLocation}</Text>
         </View>
         <View style={styles.footerRow}>
           <Ionicons name="person" size={16} color={colors.primary} />

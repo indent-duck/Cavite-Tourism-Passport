@@ -1,5 +1,7 @@
 // Domain types for Cavite Tourism Passport
 
+import type { SocialPlatform } from "@/lib/constants";
+
 // User and authentication
 export interface User {
   id: string;
@@ -71,6 +73,30 @@ export type Category =
 // (categories.points), which awards them and where the Tourism Office can
 // change them in the admin panel, so the app has no built-in copy.
 export type CategoryPoints = Record<Category, number>;
+
+// Settings the Tourism Office changes in the admin panel (app_settings).
+// The app reads them (getAppSettings, useAppSettings) and uses its built-in
+// copy (DEFAULT_APP_SETTINGS in src/lib/constants.ts) for one that's missing
+// or was never set, e.g. offline on first launch.
+export type SocialOffice = "CAVITE_TOURISM" | "BIYAHENG_SOUTH" | "DOT_4A" | "DILG_4A";
+
+/** An office's accounts: only the platforms it has; null = link not found yet ("coming soon") */
+export type OfficeSocials = Partial<Record<SocialPlatform, string | null>>;
+
+export interface AppSettings {
+  /** Where rewards are claimed (redemption_location) */
+  redemptionLocation: string;
+  /** How long a claim code stays valid (claim_code_expiry_minutes) */
+  claimCodeExpiryMinutes: number;
+  /** Points needed before any reward can be claimed (reward_min_points) */
+  minRewardPoints: number;
+  /** The usual scan distance in meters (geofence_radius_m); a site or festival may set its own */
+  scanDistanceM: number;
+  /** The helpdesk's address (helpdesk_email); null when the office has none */
+  helpdeskEmail: string | null;
+  /** Each office's social accounts (social_links); an office with none is left out */
+  socialLinks: Record<SocialOffice, OfficeSocials>;
+}
 
 // Site/destination
 export interface Site {

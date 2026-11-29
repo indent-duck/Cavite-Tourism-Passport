@@ -3,9 +3,16 @@ import { Button } from '@/components/ui/Button';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { StatusPill } from '@/components/ui/StatusPill';
 import { getFaqs } from '@/data/mock-data';
-import { useCategoryPoints, useCurrentUser, useOnAppFocus, useSettings } from '@/hooks';
+import {
+  useAppSettings,
+  useCategoryPoints,
+  useCurrentUser,
+  useOnAppFocus,
+  useSettings,
+} from '@/hooks';
 import { getAddressPlace } from '@/lib/address';
-import { APP_VERSION, HELPDESK_EMAIL, SOCIAL_LINKS, type SocialPlatform } from '@/lib/constants';
+import { APP_VERSION, type SocialPlatform } from '@/lib/constants';
+import type { AppSettings, SocialOffice } from '@/data/types';
 import { getFullName } from '@/lib/names';
 import {
   getPushPermission,
@@ -63,41 +70,40 @@ const TONES: Record<Tone, { background: string; icon: string }> = {
 
 const FAQ_TONES: Tone[] = ['primary', 'accent', 'neutral', 'success'];
 
-type SocialLinks = Partial<Record<SocialPlatform, string | null>>;
-
+// Each office's links come from the admin panel (useAppSettings: social_links)
 const OFFICIAL_LINKS: {
   id: string;
   title: string;
   subtitle: string;
-  socials: SocialLinks;
+  office: SocialOffice;
   verified: boolean;
 }[] = [
   {
     id: 'cavite-tourism',
     title: 'Cavite Tourism',
     subtitle: 'Provincial Capitol, Trece Martires',
-    socials: SOCIAL_LINKS.CAVITE_TOURISM,
+    office: 'CAVITE_TOURISM',
     verified: true,
   },
   {
     id: 'biyaheng-south',
     title: 'Biyaheng South',
     subtitle: 'Official South Luzon tourism guide',
-    socials: SOCIAL_LINKS.BIYAHENG_SOUTH,
+    office: 'BIYAHENG_SOUTH',
     verified: true,
   },
   {
     id: 'dot-4a',
     title: 'DOT Region IV-A',
     subtitle: 'Department of Tourism CALABARZON',
-    socials: SOCIAL_LINKS.DOT_4A,
+    office: 'DOT_4A',
     verified: false,
   },
   {
     id: 'dilg-4a',
     title: 'DILG IV-A',
     subtitle: 'Dept. of the Interior & Local Government',
-    socials: SOCIAL_LINKS.DILG_4A,
+    office: 'DILG_4A',
     verified: false,
   },
 ];
@@ -115,7 +121,10 @@ export default function SettingsScreen() {
   const { data: categoryPoints } = useCategoryPoints();
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>(null);
 
-  const faqs = getFaqs(categoryPoints);
+  const appSettings = useAppSettings();
+  const { helpdeskEmail } = appSettings;
+
+  const faqs = getFaqs(categoryPoints, appSettings);
 
   const municipality = user ? getAddressPlace(user.address) : null;
 
@@ -134,11 +143,12 @@ export default function SettingsScreen() {
   };
 
   const handleContactPress = async () => {
-    const url = `mailto:${HELPDESK_EMAIL}?subject=${encodeURIComponent('Cavite Tourism Passport inquiry')}`;
+    if (!helpdeskEmail) return;
+    const url = `mailto:${helpdeskEmail}?subject=${encodeURIComponent('Cavite Tourism Passport inquiry')}`;
     try {
       await Linking.openURL(url);
     } catch {
-      Alert.alert('No email app found', `You can reach the helpdesk at ${HELPDESK_EMAIL}.`);
+      Alert.alert('No email app found', `You can reach the helpdesk at ${helpdeskEmail}.`);
     }
   };
 
@@ -228,33 +238,38 @@ export default function SettingsScreen() {
 
         {/* Official Tourism Links */}
         <Section title="Official tourism links">
-          <FollowUsCard onSocialPress={handleSocialPress} />
+          <FollowUsCard
+            socialLinks={appSettings.socialLinks}
+            onSocialPress={handleSocialPress}
+          />
         </Section>
 
-        {/* Helpdesk */}
-        <View style={styles.helpCard}>
-          <View style={styles.helpHeader}>
-            <View style={styles.helpIcon}>
-              <Ionicons name="headset" size={22} color={colors.primary} />
+        {/* Helpdesk: left out when the office has no helpdesk email */}
+        {helpdeskEmail && (
+          <View style={styles.helpCard}>
+            <View style={styles.helpHeader}>
+              <View style={styles.helpIcon}>
+                <Ionicons name="headset" size={22} color={colors.primary} />
+              </View>
+              <View style={styles.rowText}>
+                <Text style={styles.helpTitle}>Still need help?</Text>
+                <Text style={styles.helpSubtitle}>
+                  The Cavite Tourism helpdesk can answer questions about stamps, points,
+                  and rewards.
+                </Text>
+              </View>
             </View>
-            <View style={styles.rowText}>
-              <Text style={styles.helpTitle}>Still need help?</Text>
-              <Text style={styles.helpSubtitle}>
-                The Cavite Tourism helpdesk can answer questions about stamps, points,
-                and rewards.
-              </Text>
-            </View>
+            <Button
+              title="Contact helpdesk"
+              variant="primary"
+              size="compact"
+              fullWidth
+              icon={<Ionicons name="mail-outline" size={18} color={colors.background} />}
+              onPress={handleContactPress}
+              testID="settings-contact-helpdesk"
+            />
           </View>
-          <Button
-            title="Contact helpdesk"
-            variant="primary"
-            size="compact"
-            fullWidth
-            icon={<Ionicons name="mail-outline" size={18} color={colors.background} />}
-            onPress={handleContactPress}
-            testID="settings-contact-helpdesk"
-          />
-        </View>
+        )}
 
         {/* Footer */}
         <View style={styles.footer}>
@@ -501,10 +516,18 @@ function NavRow({
  * a brand-colored button for each account it has.
  */
 function FollowUsCard({
+  socialLinks,
   onSocialPress,
 }: {
+  socialLinks: AppSettings['socialLinks'];
   onSocialPress: (url: string | null | undefined) => void;
 }) {
+  // An office with no accounts (none saved in the admin panel) is left out
+  const offices = OFFICIAL_LINKS.map((link) => ({
+    ...link,
+    socials: socialLinks[link.office],
+  })).filter((link) => SOCIAL_PLATFORMS.some((platform) => platform.id in link.socials));
+
   return (
     <View style={styles.followCard} testID="settings-follow-us">
       {/* Crest watermark, as on the passport pages */}
@@ -522,7 +545,7 @@ function FollowUsCard({
       </View>
       <View style={styles.followRule} />
 
-      {OFFICIAL_LINKS.map((link, index) => (
+      {offices.map((link, index) => (
         <Fragment key={link.id}>
           {index > 0 && <View style={styles.followDivider} />}
           <View style={styles.followRow} testID={`settings-link-${link.id}`}>
