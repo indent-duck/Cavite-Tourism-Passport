@@ -18,6 +18,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { getEventSections, getUpcomingEvents, type EventSection } from '@/lib/event-utils';
 import { colors, spacing, typography } from '@/theme';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -134,6 +135,7 @@ interface EventsViewProps {
 
 function EventsView({ query }: EventsViewProps) {
   const insets = useSafeAreaInsets();
+  const queryClient = useQueryClient();
   const [filter, setFilter] = useState<EventFilter>('All');
   // Own flag rather than query.isRefetching, so background refetches
   // (e.g. on app focus) don't flash the pull-to-refresh spinner
@@ -152,7 +154,12 @@ function EventsView({ query }: EventsViewProps) {
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      await query.refetch();
+      // By prefix, not query.refetch(): the list reloads now, and the event
+      // pages cached under ['events', id] reload when next opened, so a change
+      // made in the admin dashboard shows there too (otherwise they keep their
+      // copy for up to an hour, even across restarts, since the cache is
+      // persisted)
+      await queryClient.invalidateQueries({ queryKey: ['events'] });
     } finally {
       setRefreshing(false);
     }

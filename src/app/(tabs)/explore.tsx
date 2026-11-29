@@ -22,6 +22,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { getDistanceMeters } from "@/lib/geo";
 import { colors, radii, shadows, spacing, typography } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
+import { useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -91,6 +92,7 @@ function progressRank({ stampedCount, totalStops }: ItineraryWithProgress) {
  */
 export default function ExploreScreen() {
   const insets = useSafeAreaInsets();
+  const queryClient = useQueryClient();
 
   // Active view toggle: Sites or Itineraries (Requirement 2.1)
   const [activeView, setActiveView] = useState<ExploreView>("Sites");
@@ -302,11 +304,18 @@ export default function ExploreScreen() {
     setRefreshingList(view);
     try {
       // Stamps drive "Visited" badges and itinerary progress, so they refresh
-      // with either list
+      // with either list. Sites and itineraries are invalidated by prefix, not
+      // refetched: the list reloads now, and the site and itinerary pages
+      // cached under ['sites', id] / ['itineraries', id] reload when next
+      // opened, so a change made in the admin dashboard shows there too
+      // (otherwise they keep their copy for up to an hour, even across
+      // restarts, since the cache is persisted).
       await Promise.all([
-        refetchSites(),
+        queryClient.invalidateQueries({ queryKey: ["sites"] }),
         refetchStamps(),
-        view === "Itineraries" ? refetchItineraries() : undefined,
+        view === "Itineraries"
+          ? queryClient.invalidateQueries({ queryKey: ["itineraries"] })
+          : undefined,
       ]);
     } finally {
       setRefreshingList(null);
