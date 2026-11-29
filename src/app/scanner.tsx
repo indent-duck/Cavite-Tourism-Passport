@@ -18,6 +18,7 @@ import { useCameraPermission, useLocationPermission } from '@/hooks/usePermissio
 import { useScanLocation, type ScanCoords } from '@/hooks/useScanLocation';
 import { formatEventDate } from '@/lib/event-utils';
 import { toDateKey } from '@/lib/stamp-requests';
+import { verifyScan } from '@/lib/verify-scan';
 import { colors, spacing, typography } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
@@ -258,31 +259,36 @@ export default function ScannerScreen() {
   /**
    * Verify a scanned code
    *
-   * Shows "Verifying...", reads the device location, and calls the
-   * collectStamp mutation, then opens the popup for the result. "Try again"
-   * on the location-failed and offline popups runs it again for the same code.
+   * Shows "Verifying...", checks the code with the device location
+   * (verifyScan: a code the database refuses anyway, e.g. an old station
+   * code, doesn't wait for a GPS fix), then opens the popup for the result.
+   * "Try again" on the location-failed and offline popups runs it again for
+   * the same code.
    *
    * Validates: Requirements 3.4 (Location read and mutation trigger)
    */
-  const verifyCode = async (
-    payload: string,
-    readCoords: () => Promise<ScanCoords | null> = scanLocation.getCoords,
-  ) => {
+  const verifyCode = async (payload: string) => {
     setIsResultOpen(false);
     setIsVerifying(true);
 
     let next: ScanResult;
     try {
-      // Null when location is off or there's no fix within 10 seconds
-      const coords = await readCoords();
-      if (!coords && !(await locationServices.refresh())) {
+      const outcome = await verifyScan({
+        payload,
+        recentCoords: scanLocation.recentCoords(),
+        // Null when location is off or there's no fix within 10 seconds
+        readCoords: scanLocation.getCoords,
+        isLocationOn: locationServices.refresh,
+        collect: (code: string, coords: ScanCoords | null) =>
+          collectStampMutation.mutateAsync({ payload: code, coords }),
+      });
+      if (outcome.kind === 'locationOff') {
         // Location was switched off without the app noticing: the
         // "Turn on location" screen takes over instead of a failed check
         setIsVerifying(false);
         return;
       }
-      const outcome = await collectStampMutation.mutateAsync({ payload, coords });
-      next = toScanResult(outcome, payload);
+      next = toScanResult(outcome.result, payload);
     } catch (error) {
       // Treat mutation errors as offline errors
       console.error('Stamp collection error:', error);

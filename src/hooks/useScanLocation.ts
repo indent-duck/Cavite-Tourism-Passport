@@ -17,10 +17,12 @@ const MAX_FIX_AGE_MS = 30_000;
  *
  * While `enabled` (the scanner is open, with location permission and the
  * device's location on), it watches the position so a fresh fix is usually
- * ready by the time a code is scanned. `getCoords` returns that fix while it's
- * recent; otherwise it waits up to 10 seconds for a new one. It resolves
- * `null` when location is off or there is no fix in time, so a scan never
- * hangs on "Verifying...".
+ * ready by the time a code is scanned. `recentCoords` returns that fix while
+ * it's recent, without waiting. `getCoords` does too; otherwise it waits up to
+ * 10 seconds for a new one. It resolves `null` when location is off or there
+ * is no fix in time, so a scan never hangs on "Verifying...". (verifyScan
+ * checks the code meanwhile, so a code the database refuses anyway doesn't
+ * wait for the fix.)
  */
 export function useScanLocation(enabled: boolean) {
   const latestRef = useRef<{ coords: ScanCoords; receivedAt: number } | null>(null);
@@ -64,10 +66,16 @@ export function useScanLocation(enabled: boolean) {
     };
   }, [enabled]);
 
-  const getCoords = async (): Promise<ScanCoords | null> => {
+  /** The watched fix while it's recent enough to verify with, else null (no waiting) */
+  const recentCoords = (): ScanCoords | null => {
     const latest = latestRef.current;
-    if (latest && Date.now() - latest.receivedAt < MAX_FIX_AGE_MS) {
-      return latest.coords;
+    return latest && Date.now() - latest.receivedAt < MAX_FIX_AGE_MS ? latest.coords : null;
+  };
+
+  const getCoords = async (): Promise<ScanCoords | null> => {
+    const recent = recentCoords();
+    if (recent) {
+      return recent;
     }
 
     try {
@@ -92,7 +100,7 @@ export function useScanLocation(enabled: boolean) {
     }
   };
 
-  return { getCoords };
+  return { recentCoords, getCoords };
 }
 
 /** Resolves `null` if `promise` hasn't settled within `ms` */
