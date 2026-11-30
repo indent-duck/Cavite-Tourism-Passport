@@ -1,9 +1,11 @@
 import { OperatingHoursCard } from "@/components/explore/OperatingHoursCard";
 import { SiteDescription } from "@/components/explore/SiteDescription";
 import { SiteHeader } from "@/components/explore/SiteHeader";
+import { SitePhoto } from "@/components/explore/SitePhoto";
 import { SiteStampSection } from "@/components/explore/SiteStampSection";
 import { LocationMapSection } from "@/components/map/LocationMapSection";
 import { Button } from "@/components/ui/Button";
+import { PhotoGallery } from "@/components/ui/PhotoGallery";
 import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { useSiteById } from "@/hooks/useSiteById";
 import { useStampRequests } from "@/hooks/useStampRequests";
@@ -21,7 +23,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
  *
  * Detail screen showing complete site information including:
  * - Header with visited badge, name, category, points, address
- * - Single placeholder photo
+ * - Photo gallery, swiped sideways (category tile when there are none)
  * - Description section
  * - Operating hours
  * - Collect this stamp (request a digital stamp for a physical one, or the
@@ -157,9 +159,13 @@ export default function SiteDetailScreen() {
       edges={["top", "left", "right", "bottom"]}
       testID="site-detail-screen"
     >
-      {/* Single placeholder photo */}
+      {/* Photos, swiped sideways (the category tile when the site has none) */}
       <View style={styles.photo}>
-        <Ionicons name="image-outline" size={64} color={colors.textSecondary} />
+        <PhotoGallery
+          urls={site.imageUrls ?? (site.imageUrl ? [site.imageUrl] : [])}
+          title={site.name}
+          placeholder={<SitePhoto site={site} iconSize={56} />}
+        />
       </View>
 
       {/* Site header with visited badge, name, category, points, address */}
@@ -202,9 +208,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: spacing.base,
   },
+  // Edge to edge under the header: undoes ScreenContainer's content padding
   photo: {
-    width: "100%",
-    aspectRatio: 16 / 9,
+    marginHorizontal: -spacing.base,
+    marginTop: -spacing.sm,
+    aspectRatio: 4 / 3,
     backgroundColor: colors.surface,
     justifyContent: "center",
     alignItems: "center",

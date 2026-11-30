@@ -5,6 +5,7 @@ import { RewardPhoto } from '@/components/rewards/RewardPhoto';
 import { RewardRequirements } from '@/components/rewards/RewardRequirements';
 import { Button } from '@/components/ui/Button';
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
+import { PhotoViewer } from '@/components/ui/PhotoViewer';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { StateView } from '@/components/ui/StateView';
 import type {
@@ -39,7 +40,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** Reward status plus the claim-code states */
@@ -147,6 +148,8 @@ export default function RewardDetailScreen() {
   // Whether a live code was shown on this visit: if the reward then turns
   // claimed, an admin just granted it, so the CLAIMED stamp animates in
   const [sawLivePass, setSawLivePass] = useState(false);
+  // The photo is open full screen
+  const [photoOpen, setPhotoOpen] = useState(false);
 
   // When the code lapses, switch to the expired view right away instead of
   // waiting for the next refetch, and keep showing it after the API drops
@@ -370,9 +373,20 @@ export default function RewardDetailScreen() {
           </View>
         ) : (
           <>
-            {/* Hero */}
+            {/* Hero: tap the photo to see it whole, full screen */}
             <View style={styles.hero}>
-              <RewardPhoto reward={reward} iconSize={64} style={styles.heroImage} />
+              {reward.imageUrl ? (
+                <Pressable
+                  onPress={() => setPhotoOpen(true)}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={`Photo of ${reward.title}`}
+                  accessibilityHint="Opens the photo full screen"
+                >
+                  <RewardPhoto reward={reward} iconSize={64} style={styles.heroImage} />
+                </Pressable>
+              ) : (
+                <RewardPhoto reward={reward} iconSize={64} style={styles.heroImage} />
+              )}
               {reward.limited &&
                 (reward.remainingClaims ?? 0) > 0 &&
                 state !== 'sold-out' && (
@@ -468,6 +482,15 @@ export default function RewardDetailScreen() {
         buttonTitle="OK"
         testID="claim-failed"
       />
+
+      {photoOpen && reward.imageUrl && (
+        <PhotoViewer
+          urls={[reward.imageUrl]}
+          initialIndex={0}
+          title={reward.title}
+          onClose={() => setPhotoOpen(false)}
+        />
+      )}
     </>,
   );
 }
@@ -630,13 +653,16 @@ const styles = StyleSheet.create({
   },
 
   // Hero + title
+  // Edge to edge under the header: undoes scrollContent's padding, like the
+  // site detail photo
   hero: {
-    borderRadius: radii.card,
+    marginHorizontal: -spacing.base,
+    marginTop: -spacing.base,
     overflow: 'hidden',
   },
   heroImage: {
     width: '100%',
-    aspectRatio: 16 / 10,
+    aspectRatio: 4 / 3,
   },
   limitedPill: {
     position: 'absolute',

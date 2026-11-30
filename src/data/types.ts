@@ -111,6 +111,7 @@ export interface Site {
   longitude: number;
   operatingHours?: string;
   imageUrl?: string; // Cover photo; cards fall back to a placeholder when absent
+  imageUrls?: string[]; // Every photo in the admin panel's order, cover first (the detail screen's gallery)
 }
 
 // Collected stamp
@@ -154,6 +155,7 @@ export interface Event {
   description: string;
   category: EventCategory;
   imageUrl?: string; // Cover photo; cards fall back to a placeholder when absent
+  imageUrls?: string[]; // Every photo in the admin panel's order, cover first (the detail screen's gallery)
   festivalStamp?: {
     // Only for festivals offering stamps
     pointsBonus: number;
@@ -201,7 +203,6 @@ export interface Reward {
   description: string;
   pointsCost: number;
   imageUrl?: string; // Photo; cards fall back to a placeholder when absent
-  imageSource?: any; // Local placeholder image for expo-image
   available: boolean; // Overall availability
   limited: boolean; // Has participant limit
   remainingClaims?: number; // Only if limited

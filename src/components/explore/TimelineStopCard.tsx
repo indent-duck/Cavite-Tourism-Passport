@@ -2,6 +2,7 @@ import type { Site } from '@/data/types';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SitePhoto } from './SitePhoto';
 import Svg, { Line } from 'react-native-svg';
 
 /**
@@ -131,9 +132,7 @@ export function TimelineStopCard({
           <View style={styles.cardContent}>
             {/* Thumbnail */}
             <View style={styles.thumbnailContainer}>
-              <View style={styles.thumbnail}>
-                <Ionicons name="image-outline" size={32} color={colors.textSecondary} />
-              </View>
+              <SitePhoto site={stop} iconSize={24} />
             </View>
 
             {/* Details */}
@@ -289,18 +288,11 @@ const styles = StyleSheet.create({
   },
   thumbnailContainer: {
     width: 80,
-    aspectRatio: 16 / 9,
+    height: 80,
     borderRadius: radii.md,
     overflow: 'hidden',
     backgroundColor: colors.surface,
     flexShrink: 0,
-  },
-  thumbnail: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: colors.surface,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   details: {
     flex: 1,

@@ -1,6 +1,7 @@
 import { LocationMapSection } from '@/components/map/LocationMapSection';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
+import { PhotoGallery } from '@/components/ui/PhotoGallery';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { EventPhoto } from '@/components/discover/EventPhoto';
 import { useEventById } from '@/hooks/useEventById';
@@ -108,7 +109,11 @@ export default function EventDetailScreen() {
     >
       {/* Photo area */}
       <View style={styles.photoContainer}>
-        <EventPhoto event={event} iconSize={56} />
+        <PhotoGallery
+          urls={event.imageUrls ?? (event.imageUrl ? [event.imageUrl] : [])}
+          title={event.title}
+          placeholder={<EventPhoto event={event} iconSize={56} />}
+        />
       </View>
 
       <View style={styles.content}>
@@ -238,9 +243,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.base,
     gap: spacing.md,
   },
+  // Edge to edge under the header: undoes ScreenContainer's content padding,
+  // like the site detail photo
   photoContainer: {
-    width: '100%',
-    aspectRatio: 16 / 9,
+    marginHorizontal: -spacing.base,
+    marginTop: -spacing.sm,
+    aspectRatio: 4 / 3,
   },
   content: {
     paddingTop: spacing.base,

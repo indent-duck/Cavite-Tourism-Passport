@@ -100,6 +100,15 @@ function coverImageUrl(images: ImageRow[] | null): string | undefined {
   return contentImageUrl(cover.storage_path);
 }
 
+/** Every image's public URL, in sort_order (the cover first) */
+function imageUrlsInOrder(images: ImageRow[] | null): string[] {
+  if (!images) return [];
+  return [...images]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((image) => contentImageUrl(image.storage_path))
+    .filter((url): url is string => url !== undefined);
+}
+
 interface ImageRow {
   storage_path: string;
   sort_order: number;
@@ -657,6 +666,7 @@ function toSite(row: SiteRow): Site {
     longitude: row.longitude,
     operatingHours: row.operating_hours ?? undefined,
     imageUrl: coverImageUrl(row.site_images),
+    imageUrls: imageUrlsInOrder(row.site_images),
   };
 }
 
@@ -1118,6 +1128,7 @@ function toEvent(row: EventRow, festivalPoints: number): Event {
     description: row.description ?? "",
     category: row.category === "festival" ? "Festival" : "Cultural",
     imageUrl: coverImageUrl(row.event_images),
+    imageUrls: imageUrlsInOrder(row.event_images),
     festivalStamp: row.offers_stamp
       ? { pointsBonus: festivalPoints, available: true }
       : undefined,

@@ -18,12 +18,15 @@ export interface RewardPhotoProps {
 export function RewardPhoto({ reward, iconSize = 48, style }: RewardPhotoProps) {
   return (
     <View style={[styles.container, style]}>
-      {reward.imageSource ? (
+      {reward.imageUrl ? (
         <Image
-          source={reward.imageSource}
+          source={{ uri: reward.imageUrl }}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
           transition={200}
+          cachePolicy="memory-disk"
+          recyclingKey={reward.id}
+          accessible={false}
           accessibilityIgnoresInvertColors
         />
       ) : (
