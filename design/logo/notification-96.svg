@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <title>Notification icon template, 96 x 96</title>
+  <!--
+    For notification-icon.png: solid white shapes on a TRANSPARENT background.
+    Android ignores the colours and only uses the shape, tinted navy.
+    No gradients, no semi-transparent parts, no thin lines.
+    Keep the logo inside the dashed 80 x 80 square (8 px padding).
+    The navy square only shows how it will look. Hide or delete the
+    "PREVIEW" and "GUIDES" groups before exporting.
+  -->
+  <g id="PREVIEW - hide before export">
+    <rect width="96" height="96" fill="#004987"/>
+  </g>
+  <g id="GUIDES - hide before export">
+    <rect x="8" y="8" width="80" height="80" fill="none" stroke="#F47B20" stroke-width="0.5" stroke-dasharray="2 1.5"/>
+  </g>
+</svg>

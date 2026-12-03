@@ -15,7 +15,7 @@ Signing SHA-1) still applies; this plan doesn't repeat it.
 | 1 | Itinerary route line: straight dashed lines between stops, or road directions | Straight dashed lines. They show the order of the stops; road directions need a routing service and a stored route per itinerary, and "Open in Maps" already gives directions |
 | 2 | Show the expressways, faded, on the itinerary map | Skip for the first version |
 | 3 | Home-screen name | "Cavite Tourism Passport" (Android may cut it to "Cavite Tourism…"), or a shorter "Cavite Passport" |
-| 4 | Splash and icon artwork, and permission to use the provincial seal | The Tourism Office supplies the logo; navy `#004987` splash with a white logo |
+| 4 | Splash and icon artwork | Decided: the team is designing its own logo (in progress, 2026-12-03) to the spec in `design/logo/README.md`; navy `#004987` splash with a white logo |
 | 5 | Who owns the Play Console account | The Tourism Office's organization account, if they can get one (3.6) |
 | 6 | Add EAS Update | Yes, so fixes during a promo period don't wait for a store review |
 | 7 | Where the public privacy policy and account deletion pages live | A small static site the office controls, or the province's website |
@@ -104,15 +104,21 @@ route on a map.
 - The Play Store title is set separately in Play Console.
 
 ### 3.2 Icon and splash (native: new build; needs the artwork)
-Still the Expo template:
-- [ ] `expo-splash-screen` plugin: `backgroundColor` `#208AEF` (template
-  blue) and `splash-icon.png`. Use the brand navy `#004987` and the real
-  logo (`image` must be a PNG; `imageWidth` about 200).
-- [ ] `android.adaptiveIcon`: `foregroundImage`, `backgroundImage`,
-  `monochromeImage` (Android 13+ themed icons) and `backgroundColor`
-  `#E6F4FE`. `backgroundImage` overrides `backgroundColor`.
-- [ ] `icon` (`assets/images/icon.png`).
-- [ ] The notification icon (before-launch list) in the same build.
+File sizes, templates and colours are in `design/logo/README.md`. The
+config is ready, so the artwork only has to replace the files of the same
+names in `assets/images/`:
+- [x] `expo-splash-screen` plugin: `backgroundColor` brand navy `#004987`,
+  `imageWidth` 192. Android 12+ cuts the splash logo to a 192dp circle
+  (Expo puts it on a 288dp canvas), so a larger width gets clipped.
+- [x] The notification icon points to `notification-icon.png` (96×96, white
+  on transparent). It's a placeholder cut from the template icon until
+  the real one arrives.
+- [ ] Replace `icon.png`, `android-icon-foreground.png`,
+  `android-icon-background.png`, `android-icon-monochrome.png`,
+  `splash-icon.png` and `notification-icon.png` with the real logo.
+- [ ] If the icon background is a plain colour: set
+  `android.adaptiveIcon.backgroundColor` to it (now the template's
+  `#E6F4FE`) and remove `backgroundImage`, which overrides it.
 - [ ] Play Store graphics are uploaded separately in Play Console: a 512×512
   icon, a 1024×500 feature graphic and screenshots.
 

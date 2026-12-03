@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Splash logo template, 1024 x 1024</title>
+  <!--
+    For splash-icon.png: a white logo, exported on a TRANSPARENT background.
+    The navy square only shows how it will look; the app supplies the navy.
+    Hide or delete both the "PREVIEW" and "GUIDES" groups before exporting.
+  -->
+  <g id="PREVIEW - hide before export">
+    <rect width="1024" height="1024" fill="#004987"/>
+  </g>
+  <g id="GUIDES - hide before export" font-family="Inter, Arial, sans-serif">
+    <circle cx="512" cy="512" r="510" fill="none" stroke="#F47B20" stroke-width="3"/>
+    <line x1="512" y1="492" x2="512" y2="532" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1"/>
+    <line x1="492" y1="512" x2="532" y2="512" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1"/>
+    <text x="512" y="128" text-anchor="middle" font-size="24" fill="#F47B20">Android 12+ cuts off everything outside this circle</text>
+    <text x="512" y="912" text-anchor="middle" font-size="22" fill="#F47B20">Fill the circle; the app sets the on-screen size</text>
+  </g>
+</svg>
