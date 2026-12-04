@@ -11,19 +11,18 @@ import { Button } from '@/components/ui/Button';
 import { openInMaps } from '@/lib/open-maps';
 import { colors, spacing, typography } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 export interface LocationMapSectionProps {
   /**
    * Latitude coordinate
    */
-  latitude: number;
+  latitude: number | null;
 
   /**
    * Longitude coordinate
    */
-  longitude: number;
+  longitude: number | null;
 
   /**
    * Location name for opening in maps
@@ -61,6 +60,23 @@ export function LocationMapSection({
   label,
   onMapInteractionChange,
 }: LocationMapSectionProps) {
+  // If coordinates are invalid, show an error message
+  if (
+    latitude == null ||
+    longitude == null ||
+    isNaN(latitude) ||
+    isNaN(longitude)
+  ) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.errorContainer}>
+          <Ionicons name="location-outline" size={48} color={colors.textSecondary} />
+          <Text style={styles.errorText}>Location coordinates not available</Text>
+        </View>
+      </View>
+    );
+  }
+
   const handleOpenMaps = () => {
     openInMaps(latitude, longitude, locationName);
   };
@@ -116,6 +132,18 @@ const styles = StyleSheet.create({
   },
   coordinates: {
     ...typography.bodySmall,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  errorContainer: {
+    padding: spacing.xl,
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+  },
+  errorText: {
+    ...typography.bodyMedium,
     color: colors.textSecondary,
     textAlign: 'center',
   },

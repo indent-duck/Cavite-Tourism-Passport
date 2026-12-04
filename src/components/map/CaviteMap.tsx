@@ -13,28 +13,28 @@ import { colors, radii, spacing, typography } from '@/theme';
 import { CATEGORY_COLORS, CATEGORY_ICONS } from '@/theme/categories';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  Camera,
-  GeoJSONSource,
-  Layer,
-  Map,
-  Marker,
-  type CameraRef,
-  type FilterSpecification,
-  type InitialViewState,
-  type LineLayerSpecification,
-  type LngLat,
-  type LngLatBounds,
-  type PressEventWithFeatures,
-  type ViewPadding,
+    Camera,
+    GeoJSONSource,
+    Layer,
+    Map,
+    Marker,
+    type CameraRef,
+    type FilterSpecification,
+    type InitialViewState,
+    type LineLayerSpecification,
+    type LngLat,
+    type LngLatBounds,
+    type PressEventWithFeatures,
+    type ViewPadding,
 } from '@maplibre/maplibre-react-native';
 import { memo, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type NativeSyntheticEvent,
+    ActivityIndicator,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+    type NativeSyntheticEvent,
 } from 'react-native';
 
 // Default top offset for 'right-below-controls' (Explore's floating filters)
@@ -114,12 +114,31 @@ function getCameraMove(
   padding: ViewPadding,
 ): CameraMove | null {
   const selectedRoute = routes.find((route) => route.id === selectedRouteId);
+  
+  // Filter out sites with invalid coordinates
+  const validSites = sites.filter(
+    (site) =>
+      typeof site.longitude === 'number' &&
+      typeof site.latitude === 'number' &&
+      !isNaN(site.longitude) &&
+      !isNaN(site.latitude),
+  );
+  
+  // Filter out pins with invalid coordinates
+  const validPins = pins.filter(
+    (pin) =>
+      typeof pin.longitude === 'number' &&
+      typeof pin.latitude === 'number' &&
+      !isNaN(pin.longitude) &&
+      !isNaN(pin.latitude),
+  );
+  
   const points = selectedRoute
     ? linePoints(selectedRoute.geometry)
     : [
         ...routes.flatMap((route) => linePoints(route.geometry)),
-        ...sites.map((site) => [site.longitude, site.latitude]),
-        ...pins.map((pin) => [pin.longitude, pin.latitude]),
+        ...validSites.map((site) => [site.longitude, site.latitude]),
+        ...validPins.map((pin) => [pin.longitude, pin.latitude]),
       ];
 
   const bounds = getBounds(points);
@@ -523,51 +542,65 @@ function CaviteMapView({
         )}
 
         {/* Site markers */}
-        {sites.map((site) => {
-          const isSelected = site.id === selectedSiteId;
-          const isVisited = visitedSiteIds?.has(site.id) ?? false;
+        {sites
+          .filter((site) => 
+            typeof site.longitude === 'number' && 
+            typeof site.latitude === 'number' &&
+            !isNaN(site.longitude) &&
+            !isNaN(site.latitude)
+          )
+          .map((site) => {
+            const isSelected = site.id === selectedSiteId;
+            const isVisited = visitedSiteIds?.has(site.id) ?? false;
 
-          return (
-            // Taps go through the Marker's own onPress: MapLibre hit-tests
-            // markers natively, so touch handlers on the child view never fire.
-            <Marker
-              key={site.id}
-              id={site.id}
-              lngLat={[site.longitude, site.latitude]}
-              anchor="center"
-              onPress={onSitePress ? () => handleSitePress(site.id) : undefined}
-            >
-              <PinView
-                color={CATEGORY_COLORS[site.category]}
-                icon={CATEGORY_ICONS[site.category]}
-                accessibilityLabel={`${site.name}, ${site.category}${isVisited ? ', visited' : ''}`}
-                pressable={onSitePress != null}
-                selected={isSelected}
-                visited={isVisited}
-              />
-            </Marker>
-          );
-        })}
+            return (
+              // Taps go through the Marker's own onPress: MapLibre hit-tests
+              // markers natively, so touch handlers on the child view never fire.
+              <Marker
+                key={site.id}
+                id={site.id}
+                lngLat={[site.longitude, site.latitude]}
+                anchor="center"
+                onPress={onSitePress ? () => handleSitePress(site.id) : undefined}
+              >
+                <PinView
+                  color={CATEGORY_COLORS[site.category]}
+                  icon={CATEGORY_ICONS[site.category]}
+                  accessibilityLabel={`${site.name}, ${site.category}${isVisited ? ', visited' : ''}`}
+                  pressable={onSitePress != null}
+                  selected={isSelected}
+                  visited={isVisited}
+                />
+              </Marker>
+            );
+          })}
 
         {/* Other pins; ids prefixed so they can't clash with a site's */}
-        {pins.map((pin) => (
-          <Marker
-            key={`pin-${pin.id}`}
-            id={`pin-${pin.id}`}
-            lngLat={[pin.longitude, pin.latitude]}
-            anchor="center"
-            onPress={onPinPress ? () => handlePinPress(pin.id) : undefined}
-          >
-            <PinView
-              color={pin.color}
-              icon={pin.icon}
-              text={pin.text}
-              accessibilityLabel={pin.accessibilityLabel}
-              pressable={onPinPress != null}
-              visited={pin.visited}
-            />
-          </Marker>
-        ))}
+        {pins
+          .filter((pin) => 
+            typeof pin.longitude === 'number' && 
+            typeof pin.latitude === 'number' &&
+            !isNaN(pin.longitude) &&
+            !isNaN(pin.latitude)
+          )
+          .map((pin) => (
+            <Marker
+              key={`pin-${pin.id}`}
+              id={`pin-${pin.id}`}
+              lngLat={[pin.longitude, pin.latitude]}
+              anchor="center"
+              onPress={onPinPress ? () => handlePinPress(pin.id) : undefined}
+            >
+              <PinView
+                color={pin.color}
+                icon={pin.icon}
+                text={pin.text}
+                accessibilityLabel={pin.accessibilityLabel}
+                pressable={onPinPress != null}
+                visited={pin.visited}
+              />
+            </Marker>
+          ))}
       </Map>
       </View>
 

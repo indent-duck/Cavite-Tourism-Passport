@@ -9,10 +9,22 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://kkasqsepyaskafqbtjwk.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_-dHGk3oGnjpuYR44OMgyGQ_kx31gfT7",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1007136136902-q9dnu0op8tv6d8i5et4s0jj72cpiojvk.apps.googleusercontent.com",
+        "EXPO_PUBLIC_PROTOMAPS_API_KEY": "2616d91b31f5d22a"
+      }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://kkasqsepyaskafqbtjwk.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_-dHGk3oGnjpuYR44OMgyGQ_kx31gfT7",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1007136136902-q9dnu0op8tv6d8i5et4s0jj72cpiojvk.apps.googleusercontent.com",
+        "EXPO_PUBLIC_PROTOMAPS_API_KEY": "2616d91b31f5d22a"
+      }
     }
   },
   "submit": {

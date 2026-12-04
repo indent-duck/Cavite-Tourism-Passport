@@ -107,8 +107,8 @@ export interface Site {
   municipality: string;
   address: string;
   description: string;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   operatingHours?: string;
   imageUrl?: string; // Cover photo; cards fall back to a placeholder when absent
   imageUrls?: string[]; // Every photo in the admin panel's order, cover first (the detail screen's gallery)
@@ -150,8 +150,8 @@ export interface Event {
   venue: string; // Venue name (short)
   municipality: string;
   address: string; // Full address
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   description: string;
   category: EventCategory;
   imageUrl?: string; // Cover photo; cards fall back to a placeholder when absent
