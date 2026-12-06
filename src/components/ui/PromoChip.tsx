@@ -29,7 +29,8 @@ export function PromoChip({ testID }: PromoChipProps) {
     );
   }
 
-  if (!promoPeriod) {
+  // Hide the chip when no promo period exists or when it's inactive
+  if (!promoPeriod || !promoPeriod.active) {
     return null;
   }
 
