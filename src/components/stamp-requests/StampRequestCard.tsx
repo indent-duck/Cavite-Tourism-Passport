@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import type { StampRequest, StampRequestStatus } from '@/data/types';
+import { usePhotoFailed } from '@/hooks/usePhotoFailed';
 import { formatVisitDate, toDateKey } from '@/lib/stamp-requests';
 import { colors, radii, spacing, typography } from '@/theme';
 import { CATEGORY_COLORS } from '@/theme/categories';
@@ -67,13 +68,15 @@ interface StampRequestCardProps {
  * the admin's reason and a "Submit again" action in the footer.
  */
 export function StampRequestCard({ request, onResubmit }: StampRequestCardProps) {
+  // A new signed URL comes with every refetch, which also clears a failure
+  const photo = usePhotoFailed(request.photoUri);
   const status = STATUS[request.status];
   const isRejected = request.status === 'rejected';
 
   return (
     <Card style={styles.card} testID={`stamp-request-${request.id}`}>
       <View style={styles.body}>
-        {request.photoUri ? (
+        {request.photoUri && !photo.failed ? (
           <Image
             // The signed URL changes on every refetch; the path doesn't, so
             // the photo is downloaded once and then read from the disk cache
@@ -81,6 +84,7 @@ export function StampRequestCard({ request, onResubmit }: StampRequestCardProps)
             style={styles.thumb}
             contentFit="cover"
             accessibilityLabel={`Stamp photo for ${request.siteName}`}
+            onError={photo.onError}
           />
         ) : (
           <View style={[styles.thumb, styles.thumbPlaceholder]}>

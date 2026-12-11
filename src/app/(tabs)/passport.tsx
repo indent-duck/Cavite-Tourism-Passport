@@ -10,6 +10,7 @@ import { StateView } from '@/components/ui/StateView';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useEvents } from '@/hooks/useEvents';
 import { useMarkStampRequestsSeen } from '@/hooks/useMarkStampRequestsSeen';
+import { retryFailedPhotos } from '@/hooks/usePhotoFailed';
 import { useRewardsWithEligibility } from '@/hooks/useRewardsWithEligibility';
 import { useSites } from '@/hooks/useSites';
 import { useStampRequests } from '@/hooks/useStampRequests';
@@ -123,6 +124,7 @@ export default function PassportScreen() {
 
   const handleRefresh = async () => {
     setRefreshing(true);
+    retryFailedPhotos();
     try {
       await refetchAll();
     } finally {

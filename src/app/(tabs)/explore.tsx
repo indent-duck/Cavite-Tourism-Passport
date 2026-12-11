@@ -14,6 +14,7 @@ import { StateView } from "@/components/ui/StateView";
 import { SCAN_OVERHANG } from "@/components/ui/TabBar";
 import type { Category, Itinerary, Site } from "@/data/types";
 import { useItineraries } from "@/hooks/useItineraries";
+import { retryFailedPhotos } from "@/hooks/usePhotoFailed";
 import { useSites } from "@/hooks/useSites";
 import { useStamps } from "@/hooks/useStamps";
 import { useUserLocation } from "@/hooks/useUserLocation";
@@ -302,6 +303,7 @@ export default function ExploreScreen() {
 
   const refreshList = async (view: ExploreView) => {
     setRefreshingList(view);
+    retryFailedPhotos();
     try {
       // Stamps drive "Visited" badges and itinerary progress, so they refresh
       // with either list. Sites and itineraries are invalidated by prefix, not

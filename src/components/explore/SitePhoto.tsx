@@ -1,4 +1,5 @@
-import type { Site } from "@/data/types";
+import type { Category, Site } from "@/data/types";
+import { usePhotoFailed } from "@/hooks/usePhotoFailed";
 import { CATEGORY_COLORS, CATEGORY_ICONS, categoryTint } from "@/theme/categories";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
@@ -11,11 +12,13 @@ export interface SitePhotoProps {
 }
 
 /**
- * Site cover photo. Without one, shows a tile tinted in the site's category
- * color with the category icon, so photo-less cards still read as designed.
+ * Site cover photo. Without one, or when it fails to load, shows the
+ * category tile, so photo-less cards still read as designed.
  */
 export function SitePhoto({ site, iconSize = 40 }: SitePhotoProps) {
-  if (site.imageUrl) {
+  const photo = usePhotoFailed(site.imageUrl);
+
+  if (site.imageUrl && !photo.failed) {
     return (
       <Image
         source={{ uri: site.imageUrl }}
@@ -25,22 +28,36 @@ export function SitePhoto({ site, iconSize = 40 }: SitePhotoProps) {
         cachePolicy="memory-disk"
         recyclingKey={site.id}
         accessible={false}
+        onError={photo.onError}
       />
     );
   }
 
+  return <SiteCategoryTile category={site.category} iconSize={iconSize} />;
+}
+
+export interface SiteCategoryTileProps {
+  category: Category;
+  iconSize?: number;
+}
+
+/**
+ * What shows in place of a site photo: a tile tinted in the category color
+ * with the category icon. Fills its parent.
+ */
+export function SiteCategoryTile({ category, iconSize = 40 }: SiteCategoryTileProps) {
   return (
     <View
       style={[
         styles.fill,
         styles.placeholder,
-        { backgroundColor: categoryTint(site.category) },
+        { backgroundColor: categoryTint(category) },
       ]}
     >
       <Ionicons
-        name={CATEGORY_ICONS[site.category]}
+        name={CATEGORY_ICONS[category]}
         size={iconSize}
-        color={CATEGORY_COLORS[site.category]}
+        color={CATEGORY_COLORS[category]}
         style={styles.icon}
       />
     </View>

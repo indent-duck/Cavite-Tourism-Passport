@@ -1,7 +1,7 @@
 import { OperatingHoursCard } from "@/components/explore/OperatingHoursCard";
 import { SiteDescription } from "@/components/explore/SiteDescription";
 import { SiteHeader } from "@/components/explore/SiteHeader";
-import { SitePhoto } from "@/components/explore/SitePhoto";
+import { SiteCategoryTile } from "@/components/explore/SitePhoto";
 import { SiteStampSection } from "@/components/explore/SiteStampSection";
 import { LocationMapSection } from "@/components/map/LocationMapSection";
 import { Button } from "@/components/ui/Button";
@@ -164,7 +164,7 @@ export default function SiteDetailScreen() {
         <PhotoGallery
           urls={site.imageUrls ?? (site.imageUrl ? [site.imageUrl] : [])}
           title={site.name}
-          placeholder={<SitePhoto site={site} iconSize={56} />}
+          placeholder={<SiteCategoryTile category={site.category} iconSize={56} />}
         />
       </View>
 

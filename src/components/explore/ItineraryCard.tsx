@@ -1,5 +1,6 @@
 import { type Category, type Itinerary } from "@/data/types";
 import { Card } from "@/components/ui/Card";
+import { usePhotoFailed } from "@/hooks/usePhotoFailed";
 import { colors, radii, spacing, typography } from "@/theme";
 import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/theme/categories";
 import { Ionicons } from "@expo/vector-icons";
@@ -65,6 +66,7 @@ export function ItineraryCard({
   onPress,
   testID,
 }: ItineraryCardProps) {
+  const photo = usePhotoFailed(itinerary.imageUrl);
   const isDayTour = itinerary.type === "Day Tour";
   const isCompleted = totalStops > 0 && stampedCount >= totalStops;
   const isStarted = stampedCount > 0;
@@ -85,7 +87,7 @@ export function ItineraryCard({
     >
       {/* Thumbnail */}
       <View style={styles.thumbnailContainer}>
-        {itinerary.imageUrl ? (
+        {itinerary.imageUrl && !photo.failed ? (
           <Image
             source={{ uri: itinerary.imageUrl }}
             style={styles.thumbnail}
@@ -94,6 +96,7 @@ export function ItineraryCard({
             cachePolicy="memory-disk"
             recyclingKey={itinerary.id}
             accessible={false}
+            onError={photo.onError}
           />
         ) : (
           <View style={[styles.thumbnail, styles.thumbnailPlaceholder]}>

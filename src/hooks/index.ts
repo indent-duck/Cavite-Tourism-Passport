@@ -18,6 +18,7 @@ export { useLocationServices } from './useLocationServices';
 export { useMarkStampRequestsSeen } from './useMarkStampRequestsSeen';
 export { useOnAppFocus } from './useOnAppFocus';
 export { useCameraPermission, useLocationPermission } from './usePermissions';
+export { retryFailedPhotos, usePhotoFailed } from './usePhotoFailed';
 export { usePromoPeriod } from './usePromoPeriod';
 export { usePushNotifications } from './usePushNotifications';
 export { useRewardById } from './useRewardById';

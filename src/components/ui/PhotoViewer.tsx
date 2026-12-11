@@ -1,3 +1,4 @@
+import { usePhotoFailed } from "@/hooks/usePhotoFailed";
 import { spacing, typography } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
@@ -64,16 +65,10 @@ export function PhotoViewer({ urls, initialIndex, title, onClose }: PhotoViewerP
           getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
           onMomentumScrollEnd={handleScrollEnd}
           renderItem={({ item, index: i }) => (
-            <Image
-              source={{ uri: item }}
-              style={{ width, height: "100%" }}
-              contentFit="contain"
-              transition={150}
-              cachePolicy="memory-disk"
-              recyclingKey={item}
-              accessible
-              accessibilityRole="image"
-              accessibilityLabel={`${title}, photo ${i + 1} of ${urls.length}`}
+            <ViewerPhoto
+              uri={item}
+              width={width}
+              label={`${title}, photo ${i + 1} of ${urls.length}`}
             />
           )}
         />
@@ -99,10 +94,64 @@ export function PhotoViewer({ urls, initialIndex, title, onClose }: PhotoViewerP
   );
 }
 
+interface ViewerPhotoProps {
+  uri: string;
+  width: number;
+  /** Read out by screen readers */
+  label: string;
+}
+
+/** One photo, whole; a notice instead if it fails to load (opening the viewer again retries it) */
+function ViewerPhoto({ uri, width, label }: ViewerPhotoProps) {
+  const photo = usePhotoFailed(uri);
+
+  if (photo.failed) {
+    return (
+      <View
+        style={[styles.failed, { width }]}
+        accessible
+        accessibilityLabel={`${label}, couldn't load`}
+      >
+        <Ionicons name="image-outline" size={48} color={ON_BLACK} style={styles.failedIcon} />
+        <Text style={styles.failedText}>This photo couldn&apos;t load</Text>
+      </View>
+    );
+  }
+
+  return (
+    <Image
+      source={{ uri }}
+      style={{ width, height: "100%" }}
+      contentFit="contain"
+      transition={150}
+      cachePolicy="memory-disk"
+      recyclingKey={uri}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={label}
+      onError={photo.onError}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#000000",
+  },
+  failed: {
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+  },
+  failedIcon: {
+    opacity: 0.6,
+  },
+  failedText: {
+    ...typography.bodyMedium,
+    color: ON_BLACK,
+    opacity: 0.8,
   },
   topBar: {
     position: "absolute",

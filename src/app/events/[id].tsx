@@ -1,4 +1,4 @@
-import { EventPhoto } from '@/components/discover/EventPhoto';
+import { EventCategoryTile } from '@/components/discover/EventPhoto';
 import { LocationMapSection } from '@/components/map/LocationMapSection';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -112,7 +112,7 @@ export default function EventDetailScreen() {
         <PhotoGallery
           urls={event.imageUrls ?? (event.imageUrl ? [event.imageUrl] : [])}
           title={event.title}
-          placeholder={<EventPhoto event={event} iconSize={56} />}
+          placeholder={<EventCategoryTile category={event.category} iconSize={56} />}
         />
       </View>
 

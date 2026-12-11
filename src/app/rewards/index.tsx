@@ -9,6 +9,7 @@ import { useCategoryPoints } from '@/hooks/useCategoryPoints';
 import { useClaimDenial } from '@/hooks/useClaimDenial';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useLivePass } from '@/hooks/useLivePass';
+import { retryFailedPhotos } from '@/hooks/usePhotoFailed';
 import { usePromoPeriod } from '@/hooks/usePromoPeriod';
 import {
     useRewardsWithEligibility,
@@ -130,6 +131,7 @@ export default function RewardsScreen() {
   const [refreshing, setRefreshing] = React.useState(false);
   const handleRefresh = async () => {
     setRefreshing(true);
+    retryFailedPhotos();
     try {
       await Promise.all([
         userQuery.refetch(),

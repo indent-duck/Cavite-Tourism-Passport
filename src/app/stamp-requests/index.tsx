@@ -6,6 +6,7 @@ import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { StateView } from '@/components/ui/StateView';
 import type { StampRequest } from '@/data/types';
 import { useMarkStampRequestsSeen } from '@/hooks/useMarkStampRequestsSeen';
+import { retryFailedPhotos } from '@/hooks/usePhotoFailed';
 import { useStampRequests } from '@/hooks/useStampRequests';
 import { useStamps } from '@/hooks/useStamps';
 import { getSiteStampState, getUnseenResults } from '@/lib/stamp-requests';
@@ -72,6 +73,7 @@ export default function StampRequestsScreen() {
 
   const handleRefresh = async () => {
     setRefreshing(true);
+    retryFailedPhotos();
     try {
       await Promise.all([requestsQuery.refetch(), stampsQuery.refetch()]);
     } finally {

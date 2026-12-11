@@ -1,4 +1,5 @@
 import { PhotoViewer } from "@/components/ui/PhotoViewer";
+import { usePhotoFailed } from "@/hooks/usePhotoFailed";
 import { colors, radii, spacing } from "@/theme";
 import { Image } from "expo-image";
 import { useRef, useState, type ReactNode } from "react";
@@ -18,7 +19,10 @@ export interface PhotoGalleryProps {
   urls: string[];
   /** What the photos are of (read out by screen readers), e.g. the site's name */
   title: string;
-  /** Shown instead when there are no photos (e.g. the category tile) */
+  /**
+   * Shown when there are no photos, and in place of any photo that fails to
+   * load (e.g. the category tile)
+   */
   placeholder: ReactNode;
 }
 
@@ -96,15 +100,7 @@ export function PhotoGallery({ urls, title, placeholder }: PhotoGalleryProps) {
           getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
           renderItem={({ item, index: i }) => (
             <Pressable onPress={() => setViewerIndex(i)} accessible={false}>
-              <Image
-                source={{ uri: item }}
-                style={{ width, height: "100%" }}
-                contentFit="cover"
-                transition={200}
-                cachePolicy="memory-disk"
-                recyclingKey={item}
-                accessible={false}
-              />
+              <GalleryPhoto uri={item} width={width} placeholder={placeholder} />
             </Pressable>
           )}
         />
@@ -127,6 +123,34 @@ export function PhotoGallery({ urls, title, placeholder }: PhotoGalleryProps) {
         />
       )}
     </View>
+  );
+}
+
+interface GalleryPhotoProps {
+  uri: string;
+  width: number;
+  placeholder: ReactNode;
+}
+
+/** One page: the photo, or the placeholder if it fails to load */
+function GalleryPhoto({ uri, width, placeholder }: GalleryPhotoProps) {
+  const photo = usePhotoFailed(uri);
+
+  if (photo.failed) {
+    return <View style={{ width, height: "100%" }}>{placeholder}</View>;
+  }
+
+  return (
+    <Image
+      source={{ uri }}
+      style={{ width, height: "100%" }}
+      contentFit="cover"
+      transition={200}
+      cachePolicy="memory-disk"
+      recyclingKey={uri}
+      accessible={false}
+      onError={photo.onError}
+    />
   );
 }
 

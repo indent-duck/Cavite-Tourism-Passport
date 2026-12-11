@@ -12,6 +12,7 @@ import { FESTIVAL_PREVIEW_COUNT } from '@/data/about-cavite-content';
 import type { Category, Event } from '@/data/types';
 import { useEvents } from '@/hooks/useEvents';
 import { useExpressways } from '@/hooks/useExpressways';
+import { retryFailedPhotos } from '@/hooks/usePhotoFailed';
 import { useSites } from '@/hooks/useSites';
 import { TAB_BAR_HEIGHT } from '@/lib/constants';
 import { getErrorMessage } from '@/lib/errors';
@@ -153,6 +154,7 @@ function EventsView({ query }: EventsViewProps) {
 
   const handleRefresh = async () => {
     setRefreshing(true);
+    retryFailedPhotos();
     try {
       // By prefix, not query.refetch(): the list reloads now, and the event
       // pages cached under ['events', id] reload when next opened, so a change

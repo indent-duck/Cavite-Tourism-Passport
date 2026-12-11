@@ -1,4 +1,5 @@
 import type { Reward } from '@/data/types';
+import { usePhotoFailed } from '@/hooks/usePhotoFailed';
 import { colors } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -12,13 +13,15 @@ export interface RewardPhotoProps {
 }
 
 /**
- * Reward photo, or a tinted gift placeholder when there is none.
- * Fills its container; size it with `style`.
+ * Reward photo, or a tinted gift placeholder when there is none or it fails
+ * to load. Fills its container; size it with `style`.
  */
 export function RewardPhoto({ reward, iconSize = 48, style }: RewardPhotoProps) {
+  const photo = usePhotoFailed(reward.imageUrl);
+
   return (
     <View style={[styles.container, style]}>
-      {reward.imageUrl ? (
+      {reward.imageUrl && !photo.failed ? (
         <Image
           source={{ uri: reward.imageUrl }}
           style={StyleSheet.absoluteFill}
@@ -28,6 +31,7 @@ export function RewardPhoto({ reward, iconSize = 48, style }: RewardPhotoProps) 
           recyclingKey={reward.id}
           accessible={false}
           accessibilityIgnoresInvertColors
+          onError={photo.onError}
         />
       ) : (
         <Ionicons name="gift" size={iconSize} color={colors.primary} />
