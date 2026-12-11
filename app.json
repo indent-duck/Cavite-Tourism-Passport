@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Cavite-Tourism-Passport",
-    "slug": "Cavite-Tourism-Passport",
+    "name": "Lakbay-Cavite",
+    "slug": "Lakbay-Cavite",
     "version": "1.0.0",
     "orientation": "portrait",
     "platforms": ["android"],
     "icon": "./assets/images/icon.png",
-    "scheme": "cavitetourismpassport",
+    "scheme": "lakbaycavite",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.lee1plus1.CaviteTourismPassport",
+      "package": "com.lee1plus1.LakbayCavite",
       "softwareKeyboardLayoutMode": "resize",
       "googleServicesFile": "./google-services.json"
     },

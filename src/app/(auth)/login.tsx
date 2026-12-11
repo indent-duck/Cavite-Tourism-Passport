@@ -191,7 +191,7 @@ export default function LoginScreen() {
           overScrollMode="never"
         >
           <PassportCover
-            title="Cavite Tourism Passport"
+            title="Lakbay Cavite"
             tagline="Explore Cavite and collect stamps."
             overlap={PAGE_OVERLAP}
           />

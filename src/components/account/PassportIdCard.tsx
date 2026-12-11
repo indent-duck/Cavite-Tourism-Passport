@@ -24,7 +24,7 @@ function getIssueYear(passportId: string): string | null {
 /**
  * PassportIdCard Component
  *
- * Displays the user's digital Cavite Tourism Passport ID card with:
+ * Displays the user's digital Lakbay Cavite ID card with:
  * - Official header with shield icon and title
  * - Active status badge
  * - Passport ID number
@@ -38,7 +38,7 @@ export function PassportIdCard({ userName, municipality, passportId }: PassportI
     <View
       style={styles.container}
       accessible
-      accessibilityLabel={`Cavite Tourism Passport, active. ID ${passportId}. Holder ${userName}, ${municipality}`}
+      accessibilityLabel={`Lakbay Cavite, active. ID ${passportId}. Holder ${userName}, ${municipality}`}
     >
       {/* Decorative backdrop circles */}
       <Svg style={styles.backdropCircle1} width={160} height={160} viewBox="0 0 160 160">
@@ -63,7 +63,7 @@ export function PassportIdCard({ userName, municipality, passportId }: PassportI
           </View>
           <View style={styles.headerTextGroup}>
             <Text style={styles.headerSubtitle}>Republic of the Philippines</Text>
-            <Text style={styles.headerTitle}>Cavite Tourism Passport</Text>
+            <Text style={styles.headerTitle}>Lakbay Cavite</Text>
           </View>
         </View>
 

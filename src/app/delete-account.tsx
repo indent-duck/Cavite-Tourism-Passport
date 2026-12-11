@@ -152,7 +152,7 @@ export default function DeleteAccountScreen() {
           Delete your account?
         </Text>
         <Text style={styles.body}>
-          This permanently deletes your Cavite Tourism Passport and everything in it. You can’t
+          This permanently deletes your Lakbay Cavite passport and everything in it. You can’t
           undo this.
         </Text>
       </View>

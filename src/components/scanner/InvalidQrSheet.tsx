@@ -45,7 +45,7 @@ export function InvalidQrSheet({ visible, onDismiss, onTryAgain, onClose }: Inva
 
         <Tip number={1}>
           Make sure you are scanning the official{' '}
-          <Text style={styles.bold}>Cavite Tourism Passport</Text> standee or counter plaque.
+          <Text style={styles.bold}>Lakbay Cavite</Text> standee or counter plaque.
         </Tip>
         <Tip number={2}>
           Ensure adequate lighting and hold your camera steady within the viewfinder frame.

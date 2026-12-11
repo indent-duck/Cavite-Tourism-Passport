@@ -14,7 +14,7 @@ Signing SHA-1) still applies; this plan doesn't repeat it.
 |---|---|---|
 | 1 | Itinerary route line: straight dashed lines between stops, or road directions | Straight dashed lines. They show the order of the stops; road directions need a routing service and a stored route per itinerary, and "Open in Maps" already gives directions |
 | 2 | Show the expressways, faded, on the itinerary map | Skip for the first version |
-| 3 | Home-screen name | "Cavite Tourism Passport" (Android may cut it to "Cavite Tourism…"), or a shorter "Cavite Passport" |
+| 3 | Home-screen name | "Lakbay Cavite" - new official app name |
 | 4 | Splash and icon artwork | Decided: the team is designing its own logo (in progress, 2026-12-03) to the spec in `design/logo/README.md`; navy `#004987` splash with a white logo |
 | 5 | Who owns the Play Console account | The Tourism Office's organization account, if they can get one (3.6) |
 | 6 | Add EAS Update | Yes, so fixes during a promo period don't wait for a store review |

@@ -1,5 +1,5 @@
 /**
- * Legal Content - Cavite Tourism Passport
+ * Legal Content - Lakbay Cavite
  * 
  * Placeholder text pending Tourism Office and legal review.
  * 
@@ -21,7 +21,7 @@ export interface LegalContent {
 }
 
 export const legalContent: LegalContent = {
-  introduction: `The Cavite Tourism Passport mobile application ("App") is operated by the Provincial Tourism Office of Cavite ("we," "us," or "our"). This Privacy Policy and Terms of Service ("Policy") explains how we collect, use, disclose, and safeguard your information when you use our App. By creating an account and using the App, you agree to the collection and use of information in accordance with this Policy.`,
+  introduction: `The Lakbay Cavite mobile application ("App") is operated by the Provincial Tourism Office of Cavite ("we," "us," or "our"). This Privacy Policy and Terms of Service ("Policy") explains how we collect, use, disclose, and safeguard your information when you use our App. By creating an account and using the App, you agree to the collection and use of information in accordance with this Policy.`,
 
   informationWeCollect: `We collect several types of information from and about users of our App:
 
@@ -93,7 +93,7 @@ However, no method of electronic storage or transmission over the internet is 10
 
 Your continued use of the App after the updated Policy becomes effective constitutes your acceptance of the changes. We encourage you to review this Policy periodically.`,
 
-  contactUs: `If you have questions, concerns, or requests regarding this Privacy Policy, your personal information, or the Cavite Tourism Passport program, please contact us:
+  contactUs: `If you have questions, concerns, or requests regarding this Privacy Policy, your personal information, or the Lakbay Cavite program, please contact us:
 
 **Provincial Tourism Office of Cavite**
 Email: tourism@cavite.gov.ph

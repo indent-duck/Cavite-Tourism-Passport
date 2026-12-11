@@ -137,4 +137,4 @@ export const PASSPORT_SUBTITLE = 'Official Passport'; // TBD
 export const PASSPORT_HEADER_LABEL = 'PASSPORT'; // TBD
 export const PASSPORT_STAMPS_TITLE = 'Official Stamps'; // TBD
 export const PASSPORT_STAMPS_HEADER = 'OFFICIAL STAMP REGISTER'; // TBD
-export const PASSPORT_FOOTER = 'Cavite Tourism Passport'; // TBD
+export const PASSPORT_FOOTER = 'Lakbay Cavite'; // TBD

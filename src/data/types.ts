@@ -1,4 +1,4 @@
-// Domain types for Cavite Tourism Passport
+// Domain types for Lakbay Cavite
 
 import type { SocialPlatform } from "@/lib/constants";
 

@@ -4,30 +4,30 @@ import { PointsSummaryCard, type PointsSummaryCardProps } from '@/components/rew
 import { RewardCard } from '@/components/rewards/RewardCard';
 import { StateView } from '@/components/ui/StateView';
 import type { Category, User } from '@/data/types';
+import { useAppSettings } from '@/hooks/useAppSettings';
 import { useCategoryPoints } from '@/hooks/useCategoryPoints';
 import { useClaimDenial } from '@/hooks/useClaimDenial';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useLivePass } from '@/hooks/useLivePass';
 import { usePromoPeriod } from '@/hooks/usePromoPeriod';
-import { useSeenClaimDenial } from '@/hooks/useSeenClaimDenial';
 import {
-  useRewardsWithEligibility,
-  type RewardWithEligibility,
+    useRewardsWithEligibility,
+    type RewardWithEligibility,
 } from '@/hooks/useRewardsWithEligibility';
+import { useSeenClaimDenial } from '@/hooks/useSeenClaimDenial';
 import { useStamps } from '@/hooks/useStamps';
-import { useAppSettings } from '@/hooks/useAppSettings';
-import { useQueryClient } from '@tanstack/react-query';
 import { getErrorMessage } from '@/lib/errors';
 import {
-  compareRewards,
-  describeRemaining,
-  formatShortDate,
-  getRewardStatus,
-  showsClaimCode,
-  type RewardStatus,
+    compareRewards,
+    describeRemaining,
+    formatShortDate,
+    getRewardStatus,
+    showsClaimCode,
+    type RewardStatus,
 } from '@/lib/rewards';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
+import { useQueryClient } from '@tanstack/react-query';
 import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
@@ -274,7 +274,7 @@ function RewardsHeader() {
         <Text style={styles.headerTitle} accessibilityRole="header">
           Rewards Hub
         </Text>
-        <Text style={styles.headerSubtitle}>Cavite Tourism Passport</Text>
+        <Text style={styles.headerSubtitle}>Lakbay Cavite</Text>
       </View>
     </View>
   );

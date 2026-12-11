@@ -1,5 +1,5 @@
 /**
- * Theme System - Cavite Tourism Passport
+ * Theme System - Lakbay Cavite
  *
  * Single source of truth for all design tokens.
  * Components must import these tokens - never hardcode visual values.

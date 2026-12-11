@@ -24,7 +24,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
  * navigation links, and logout.
  *
  * Features:
- * - Digital Cavite Tourism Passport ID card (name, address, passport ID)
+ * - Digital Lakbay Cavite ID card (name, address, passport ID)
  * - Activity stats (stamps → Passport tab, points → Rewards) and promo period
  * - Account details (email, sign-in method, member since)
  * - Navigation to Settings, Redemptions, Privacy Policy
@@ -226,7 +226,7 @@ export default function AccountScreen() {
         </View>
 
         <Text style={styles.versionText}>
-          Cavite Tourism Passport • v{APP_VERSION}
+          Lakbay Cavite • v{APP_VERSION}
         </Text>
       </View>
 

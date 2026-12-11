@@ -3,21 +3,21 @@ import { Button } from '@/components/ui/Button';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { StatusPill } from '@/components/ui/StatusPill';
 import { getFaqs } from '@/data/mock-data';
+import type { AppSettings, SocialOffice } from '@/data/types';
 import {
-  useAppSettings,
-  useCategoryPoints,
-  useCurrentUser,
-  useOnAppFocus,
-  useSettings,
+    useAppSettings,
+    useCategoryPoints,
+    useCurrentUser,
+    useOnAppFocus,
+    useSettings,
 } from '@/hooks';
 import { getAddressPlace } from '@/lib/address';
 import { APP_VERSION, type SocialPlatform } from '@/lib/constants';
-import type { AppSettings, SocialOffice } from '@/data/types';
 import { getFullName } from '@/lib/names';
 import {
-  getPushPermission,
-  openNotificationSettings,
-  type PushPermission,
+    getPushPermission,
+    openNotificationSettings,
+    type PushPermission,
 } from '@/lib/push-notifications';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
@@ -26,15 +26,15 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
-  Alert,
-  AppState,
-  Linking,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
+    Alert,
+    AppState,
+    Linking,
+    Platform,
+    Pressable,
+    StyleSheet,
+    Switch,
+    Text,
+    View,
 } from 'react-native';
 
 /**
@@ -144,7 +144,7 @@ export default function SettingsScreen() {
 
   const handleContactPress = async () => {
     if (!helpdeskEmail) return;
-    const url = `mailto:${helpdeskEmail}?subject=${encodeURIComponent('Cavite Tourism Passport inquiry')}`;
+    const url = `mailto:${helpdeskEmail}?subject=${encodeURIComponent('Lakbay Cavite inquiry')}`;
     try {
       await Linking.openURL(url);
     } catch {
@@ -276,7 +276,7 @@ export default function SettingsScreen() {
           <View style={styles.appIcon}>
             <Ionicons name="medal" size={22} color={colors.accent} />
           </View>
-          <Text style={styles.appName}>Cavite Tourism Passport</Text>
+          <Text style={styles.appName}>Lakbay Cavite</Text>
           <Text style={styles.appVersion}>
             Version {APP_VERSION} · {Platform.OS === 'ios' ? 'iOS' : 'Android'}
           </Text>

@@ -1,5 +1,5 @@
 /**
- * Signup Legal Summary - Cavite Tourism Passport
+ * Signup Legal Summary - Lakbay Cavite
  *
  * Short Terms of Service and Privacy Policy shown in the sheet on sign up
  * step 1. The full policy lives on the Privacy & Terms screen (/privacy).
@@ -27,7 +27,7 @@ export const SIGNUP_LEGAL: Record<LegalDocId, LegalDoc> = {
   terms: {
     title: 'Terms of Service',
     summary:
-      'These terms cover how you may use the Cavite Tourism Passport, an official program of the Provincial Tourism & Cultural Affairs Office of Cavite.',
+      'These terms cover how you may use Lakbay Cavite, an official program of the Provincial Tourism & Cultural Affairs Office of Cavite.',
     sections: [
       {
         title: 'Your passport account',
