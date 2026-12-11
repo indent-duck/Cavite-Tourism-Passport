@@ -611,16 +611,21 @@ export function updateMockSettings(settings: Partial<Settings>): Settings {
 // FAQs (Frequently Asked Questions)
 // ============================================================================
 
-/** The rewards answer's first sentence, with the database's points once they've loaded */
+/** The points answer, with the database's points once they've loaded */
 function stampPointsSentence(categoryPoints?: CategoryPoints): string {
   if (!categoryPoints) {
-    return "Each stamp earns points by category, and Festival stamps are a bonus (not required).";
+    return "Each stamp earns points based on its category. Festival stamps are a bonus: their points count, but you don't need one to claim a reward.";
   }
   const required = REQUIRED_CATEGORIES.map(
     (category) => `${category} ${categoryPoints[category]}`,
   ).join(", ");
-  return `Each stamp earns points by category: ${required}, and Festival ${categoryPoints.Festival} (bonus, not required).`;
+  return `Each stamp earns points by category: ${required}. Festival stamps earn ${categoryPoints.Festival} as a bonus: their points count, but you don't need one to claim a reward.`;
 }
+
+/** "Dining, Staycation, Heritage and Adventure" */
+const REQUIRED_CATEGORIES_LIST = `${REQUIRED_CATEGORIES.slice(0, -1).join(", ")} and ${
+  REQUIRED_CATEGORIES[REQUIRED_CATEGORIES.length - 1]
+}`;
 
 /**
  * The Help & FAQs list; categoryPoints is undefined until it has loaded.
@@ -635,42 +640,48 @@ export const getFaqs = (
     id: "faq-1",
     question: "What are stamps and why should I collect them?",
     answer:
-      "Stamps are your record of visiting Cavite's partner sites. Each stamp you collect earns points, and once you have enough points and stamps from different categories, you can redeem them for free rewards at the Provincial Tourism Office - like books, staycation packages, or commemorative items. Think of it as getting rewarded for exploring Cavite!",
+      `Stamps are your record of visiting Cavite's partner sites and festivals. Each stamp earns points, and once you have enough points plus a stamp from each required category, you can claim a free reward at the ${settings.redemptionLocation}, like books, staycation packages, or commemorative items. Think of it as getting rewarded for exploring Cavite!`,
     icon: "medal-outline",
   },
   {
     id: "faq-2",
     question: "How do I earn points from stamps?",
-    answer:
-      `${stampPointsSentence(categoryPoints)} Each site can only be stamped once per promo period, so return visits to the same site won't earn additional points.`,
+    answer: stampPointsSentence(categoryPoints),
     icon: "trophy-outline",
   },
   {
     id: "faq-3",
     question: "What do I need to claim a reward?",
     answer:
-      `To claim a reward you need at least ${settings.minRewardPoints.toLocaleString("en-US")} points, or the reward's cost if it's higher, plus at least one stamp each from Dining, Staycation, Adventure and Heritage. At the ${settings.redemptionLocation}, generate the reward's claim code in the app and show it to the staff within ${settings.claimCodeExpiryMinutes} minutes. Points are deducted only when they approve it. You can claim one reward per promo period.`,
+      `To claim a reward you need at least ${settings.minRewardPoints.toLocaleString("en-US")} points, or the reward's cost if it's higher, plus at least one stamp each from ${REQUIRED_CATEGORIES_LIST}. At the ${settings.redemptionLocation}, get the reward's claim code in the app and tell it to the staff within ${settings.claimCodeExpiryMinutes} minutes. Points are deducted only when they approve it. You can claim one reward per promo period.`,
     icon: "gift-outline",
   },
   {
     id: "faq-4",
     question: "How do I collect stamps with the QR scanner?",
     answer:
-      `Open the scanner and point your camera at the site's official QR code with location turned on. The app checks that you're within about ${settings.scanDistanceM} m of the site, then adds the stamp to your passport right away. You need an internet connection to collect stamps.`,
+      `Open the scanner with location turned on. At a partner site, scan the QR code on the site's screen. It changes every 2 minutes, so photos and screenshots of it won't work. At a festival, scan its printed QR code during the festival's dates. The app checks that you're within about ${settings.scanDistanceM} m, then adds the stamp to your passport right away. You need an internet connection, and stamps can only be collected while a promo period is running.`,
     icon: "qr-code-outline",
   },
   {
     id: "faq-5",
-    question: "Can I scan a site QR code more than once?",
+    question: "Can I collect the same stamp more than once?",
     answer:
-      "You can collect each site's stamp once per promo period, so scanning it again in the same period won't add points. Stamps and points reset when a new promo period starts, and you can collect it again then.",
+      "Only once per promo period. Each site's or festival's stamp counts once, so scanning it again in the same period won't add points. When a new promo period starts, your stamps and points reset to zero and you can collect every stamp again.",
     icon: "sync-outline",
   },
   {
     id: "faq-6",
     question: "What should I do if the scanner cannot verify my location?",
     answer:
-      `Make sure location is turned on, set to high accuracy, and allowed for the app. You need to be within about ${settings.scanDistanceM} m of the site, so move closer to its main entrance and try again. Turning on Wi-Fi helps your phone find its location indoors, even without connecting to a network. If the site stamped your physical passport instead, tap "Stamped your physical passport instead?" in the scanner to send a photo for review.`,
+      `Make sure location is turned on, set to high accuracy, and allowed for the app with precise location. You need to be within about ${settings.scanDistanceM} m of the site, so move closer to its main entrance and try again. Turning on Wi-Fi helps your phone find its location indoors, even without connecting to a network.`,
     icon: "location-outline",
+  },
+  {
+    id: "faq-7",
+    question: "What if the site stamped my physical passport instead?",
+    answer:
+      `Some sites stamp your printed passport instead of showing a QR code. Tap "Stamped your physical passport instead?" in the scanner, or "Request digital stamp" on the site's page. Pick the day you visited, attach a photo of the stamp, and send it. Once our team approves it, the stamp and its points are added to your passport.`,
+    icon: "document-text-outline",
   },
 ];
