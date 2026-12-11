@@ -1,9 +1,9 @@
+import { EventPhoto } from '@/components/discover/EventPhoto';
 import { LocationMapSection } from '@/components/map/LocationMapSection';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { PhotoGallery } from '@/components/ui/PhotoGallery';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
-import { EventPhoto } from '@/components/discover/EventPhoto';
 import { useEventById } from '@/hooks/useEventById';
 import { formatEventDate, getEventPoints, getEventStatus } from '@/lib/event-utils';
 import { colors, radii, spacing, typography } from '@/theme';
@@ -346,6 +346,7 @@ const styles = StyleSheet.create({
     ...typography.bodyMedium,
     color: colors.text,
     lineHeight: 22,
+    textAlign: 'justify',
   },
   navigateLabel: {
     ...typography.bodyMedium,

@@ -1,6 +1,5 @@
-import { colors, spacing, typography } from '@/theme';
 import { type Category } from '@/data/types';
-import React from 'react';
+import { colors, spacing, typography } from '@/theme';
 import { StyleSheet, Text, View } from 'react-native';
 
 /**
@@ -54,5 +53,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: 'Inter_400Regular',
     lineHeight: 22,
+    textAlign: 'justify',
   },
 });

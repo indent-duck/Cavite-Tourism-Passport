@@ -3,10 +3,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
-  FadeIn,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
+    FadeIn,
+    useAnimatedStyle,
+    useSharedValue,
+    withTiming,
 } from 'react-native-reanimated';
 
 export interface AccordionRowProps {
@@ -110,5 +110,6 @@ const styles = StyleSheet.create({
     ...typography.bodyMedium,
     fontFamily: 'Inter_400Regular',
     color: colors.textSecondary,
+    textAlign: 'justify',
   },
 });

@@ -1,5 +1,8 @@
+import { DEFAULT_APP_SETTINGS } from "@/lib/constants";
+import { REQUIRED_CATEGORIES } from "@/lib/rewards";
 import {
     AboutCaviteContent,
+    AppSettings,
     CategoryPoints,
     Event,
     Expressway,
@@ -7,14 +10,11 @@ import {
     Itinerary,
     PromoPeriod,
     Reward,
-    AppSettings,
     Settings,
     Site,
     Stamp,
     User
 } from "./types";
-import { DEFAULT_APP_SETTINGS } from "@/lib/constants";
-import { REQUIRED_CATEGORIES } from "@/lib/rewards";
 
 // ============================================================================
 // Mock User Configuration
@@ -633,27 +633,41 @@ export const getFaqs = (
 ): FAQ[] => [
   {
     id: "faq-1",
+    question: "What are stamps and why should I collect them?",
+    answer:
+      "Stamps are your record of visiting Cavite's partner sites. Each stamp you collect earns points, and once you have enough points and stamps from different categories, you can redeem them for free rewards at the Provincial Tourism Office - like books, staycation packages, or commemorative items. Think of it as getting rewarded for exploring Cavite!",
+    icon: "medal-outline",
+  },
+  {
+    id: "faq-2",
+    question: "How do I earn points from stamps?",
+    answer:
+      `${stampPointsSentence(categoryPoints)} Each site can only be stamped once per promo period, so return visits to the same site won't earn additional points.`,
+    icon: "trophy-outline",
+  },
+  {
+    id: "faq-3",
+    question: "What do I need to claim a reward?",
+    answer:
+      `To claim a reward you need at least ${settings.minRewardPoints.toLocaleString("en-US")} points, or the reward's cost if it's higher, plus at least one stamp each from Dining, Staycation, Adventure and Heritage. At the ${settings.redemptionLocation}, generate the reward's claim code in the app and show it to the staff within ${settings.claimCodeExpiryMinutes} minutes. Points are deducted only when they approve it. You can claim one reward per promo period.`,
+    icon: "gift-outline",
+  },
+  {
+    id: "faq-4",
     question: "How do I collect stamps with the QR scanner?",
     answer:
       `Open the scanner and point your camera at the site's official QR code with location turned on. The app checks that you're within about ${settings.scanDistanceM} m of the site, then adds the stamp to your passport right away. You need an internet connection to collect stamps.`,
     icon: "qr-code-outline",
   },
   {
-    id: "faq-2",
-    question: "How do points and rewards redemption work?",
-    answer:
-      `${stampPointsSentence(categoryPoints)} To claim a reward you need at least ${settings.minRewardPoints.toLocaleString("en-US")} points, or the reward's cost if it's higher, plus at least one stamp each from Dining, Staycation, Adventure and Heritage. At the ${settings.redemptionLocation}, get the reward's claim code and tell it to the staff within ${settings.claimCodeExpiryMinutes} minutes. Points are deducted only when they approve it. You can claim one reward per promo period.`,
-    icon: "gift-outline",
-  },
-  {
-    id: "faq-3",
+    id: "faq-5",
     question: "Can I scan a site QR code more than once?",
     answer:
       "You can collect each site's stamp once per promo period, so scanning it again in the same period won't add points. Stamps and points reset when a new promo period starts, and you can collect it again then.",
     icon: "sync-outline",
   },
   {
-    id: "faq-4",
+    id: "faq-6",
     question: "What should I do if the scanner cannot verify my location?",
     answer:
       `Make sure location is turned on, set to high accuracy, and allowed for the app. You need to be within about ${settings.scanDistanceM} m of the site, so move closer to its main entrance and try again. Turning on Wi-Fi helps your phone find its location indoors, even without connecting to a network. If the site stamped your physical passport instead, tap "Stamped your physical passport instead?" in the scanner to send a photo for review.`,
