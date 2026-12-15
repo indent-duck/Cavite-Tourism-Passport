@@ -53,7 +53,16 @@
         }
       ],
       "react-native-nitro-google-signin",
-      "./plugins/withNetworkTimeouts"
+      "./plugins/withNetworkTimeouts",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": ["armeabi-v7a", "arm64-v8a"],
+            "useLegacyPackaging": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
